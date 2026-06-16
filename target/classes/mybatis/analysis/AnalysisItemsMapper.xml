@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.analysis.analysisitems.mapper.AnalysisItemsMapper">
+    
+    <resultMap type="AnalysisItems" id="AnalysisItemsResult">
+        <result property="analysisNo"    column="analysisNo"    />
+        <result property="analysisDate"    column="analysisDate"    />
+        <result property="startDate"    column="startDate"    />
+        <result property="endTime"    column="endTime"    />
+        <result property="analysisContent"    column="analysisContent"    />
+        <result property="note"    column="note"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+        <result property="back3"    column="back3"    />
+        <result property="back4"    column="back4"    />
+        <result property="back5"    column="back5"    />
+        <result property="userId"    column="user_id"    />
+        <result property="deptId"    column="dept_id"    />
+    </resultMap>
+
+    <sql id="selectAnalysisItemsVo">
+        select analysisNo, analysisDate, startDate, endTime, analysisContent, note, back1, back2, back3, back4, back5, user_id, dept_id from analysis_items t
+    </sql>
+
+    <select id="selectAnalysisItemsList" parameterType="AnalysisItems" resultMap="AnalysisItemsResult">
+        <include refid="selectAnalysisItemsVo"/>
+        <where>  
+            <if test="analysisDate != null "> and analysisDate = #{analysisDate}</if>
+            <if test="startDate != null "> and startDate = #{startDate}</if>
+            <if test="endTime != null "> and endTime = #{endTime}</if>
+            <if test="analysisContent != null  and analysisContent != ''"> and analysisContent = #{analysisContent}</if>
+            <if test="note != null  and note != ''"> and note = #{note}</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+            <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if>
+            <if test="back3 != null  and back3 != ''"> and back3 = #{back3}</if>
+            <if test="back4 != null  and back4 != ''"> and back4 = #{back4}</if>
+            <if test="back5 != null "> and back5 = #{back5}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <!-- 数据范围过滤 -->
+		    ${params.dataScope}
+        </where>
+    </select>
+    
+    <select id="selectAnalysisItemsByAnalysisNo" parameterType="Long" resultMap="AnalysisItemsResult">
+        <include refid="selectAnalysisItemsVo"/>
+        where analysisNo = #{analysisNo}
+    </select>
+    
+    <select id="selectAnalysisItemsListByAnalysisNo" parameterType="Long" resultMap="AnalysisItemsResult">
+        <include refid="selectAnalysisItemsVo"/>
+        where analysisNo = #{analysisNo}
+    </select>
+
+    <insert id="insertAnalysisItems" parameterType="AnalysisItems" useGeneratedKeys="true" keyProperty="analysisNo">
+        insert into analysis_items
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="analysisDate != null">analysisDate,</if>
+            <if test="startDate != null">startDate,</if>
+            <if test="endTime != null">endTime,</if>
+            <if test="analysisContent != null">analysisContent,</if>
+            <if test="note != null">note,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+            <if test="back3 != null">back3,</if>
+            <if test="back4 != null">back4,</if>
+            <if test="back5 != null">back5,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deptId != null">dept_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="analysisDate != null">#{analysisDate},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="analysisContent != null">#{analysisContent},</if>
+            <if test="note != null">#{note},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+            <if test="back3 != null">#{back3},</if>
+            <if test="back4 != null">#{back4},</if>
+            <if test="back5 != null">#{back5},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deptId != null">#{deptId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAnalysisItems" parameterType="AnalysisItems">
+        update analysis_items
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="analysisDate != null">analysisDate = #{analysisDate},</if>
+            <if test="startDate != null">startDate = #{startDate},</if>
+            <if test="endTime != null">endTime = #{endTime},</if>
+            <if test="analysisContent != null">analysisContent = #{analysisContent},</if>
+            <if test="note != null">note = #{note},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+            <if test="back3 != null">back3 = #{back3},</if>
+            <if test="back4 != null">back4 = #{back4},</if>
+            <if test="back5 != null">back5 = #{back5},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+        </trim>
+        where analysisNo = #{analysisNo}
+    </update>
+
+    <delete id="deleteAnalysisItemsByAnalysisNo" parameterType="Long">
+        delete from analysis_items where analysisNo = #{analysisNo}
+    </delete>
+
+    <delete id="deleteAnalysisItemsByAnalysisNos" parameterType="String">
+        delete from analysis_items where analysisNo in 
+        <foreach item="analysisNo" collection="array" open="(" separator="," close=")">
+            #{analysisNo}
+        </foreach>
+    </delete>
+
+</mapper>

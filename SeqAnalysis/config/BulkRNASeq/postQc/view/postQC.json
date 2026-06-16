@@ -1,0 +1,84 @@
+{
+  "tools": [
+    {
+      "id": "RSeQC",
+      "name": "RSeQC",
+      "description": "RSeQC package provides a number of useful modules that can comprehensively evaluate high throughput sequence data especially RNA-seq data. Some basic modules quickly inspect sequence quality, nucleotide composition bias, PCR bias and GC bias, while RNA-seq specific modules evaluate sequencing saturation, mapped reads distribution, coverage uniformity, strand specificity, transcript level RNA integrity etc.",
+      "documentation": "https://rseqc.sourceforge.net/",
+	  "parameters": [
+      ]		
+    },
+    {
+      "id": "inner_distance.py",
+      "name": "inner_distance.py",
+      "description": "This module is used to calculate the inner distance (or insert size) between two paired RNA reads. ",
+      "documentation": "https://rseqc.sourceforge.net/",
+      "parameters": [
+        {
+          "param": "-i",
+          "type": "text",
+          "required": true,
+          "description": "Alignment file in BAM or SAM format."
+        },
+        {
+          "param": "-o",
+          "type": "text",
+          "required": true,
+          "description": "Prefix of output files(s)"
+        },
+        {
+          "param": "-r",
+          "type": "path",
+          "required": true,
+          "description": "Reference gene model in BED format."
+        }
+      ]
+    },
+    {
+      "id": "read_distribution.py",
+      "name": "read_distribution.py",
+      "description": "calculate how mapped reads were distributed over genome feature (like CDS exon, 5’UTR exon, 3’ UTR exon, Intron, Intergenic regions). ",
+      "documentation": "https://rseqc.sourceforge.net/",
+      "parameters": [
+        {
+          "param": "-i",
+		  "type": "text",
+          "required": true,
+          "description": "Alignment file in BAM or SAM format."
+        },
+        {
+          "param": "-r",
+          "type": "path",
+          "required": true,
+          "description": "Reference gene model in BED format."
+        }
+      ]
+    },
+    {
+      "id": "insertion_profile.py",
+      "name": "insertion_profile.py",
+      "description": "Calculate the distributions of inserted nucleotides across reads. Note that to use this funciton, CIGAR strings within SAM/BAM file should have ‘I’ operation",
+      "documentation": "https://rseqc.sourceforge.net/",
+      "parameters": [
+        {
+          "param": "-i",
+		  "type": "text",
+          "required": true,
+          "description": "Alignment file in BAM or SAM format."
+        },
+        {
+          "param": "-o",
+          "type": "text",
+          "required": true,
+          "description": "Prefix of output files(s)"
+        },		
+        {
+          "param": "-q",
+          "type": "text",
+          "required": true,
+          "description": "Minimum mapping quality (phred scaled) for an alignment to be considered as “uniquely mapped”. default=30"
+        }
+      ]
+    }	
+  ]
+}

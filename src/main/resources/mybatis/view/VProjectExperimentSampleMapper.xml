@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.view.sample.mapper.VProjectExperimentSampleMapper">
+    
+    <resultMap type="VProjectExperimentSample" id="VProjectExperimentSampleResult">
+        <result property="projectNo"    column="projectNo"    />
+        <result property="projectName"    column="projectName"    />
+        <result property="contactName"    column="contactName"    />
+        <result property="startDate"    column="startDate"    />
+        <result property="endDate"    column="endDate"    />
+        <result property="userId"    column="user_id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="overallDesign"    column="overallDesign"    />
+        <result property="experimentNo"    column="experimentNo"    />
+        <result property="experimentName"    column="experimentName"    />
+        <result property="experimentDate"    column="experimentDate"    />
+        <result property="SOP"    column="SOP"    />
+        <result property="back"    column="back"    />
+        <result property="summary"    column="summary"    />
+        <result property="sampleNo"    column="sampleNo"    />
+        <result property="orderNum"    column="orderNum"    />
+        <result property="oldSampleName"    column="oldSampleName"    />
+        <result property="sampleName"    column="sampleName"    />
+        <result property="sampleFullname"    column="sampleFullname"    />
+        <result property="sampleDescription"    column="sampleDescription"    />
+        <result property="sampleGroup"    column="sampleGroup"    />
+        <result property="sampleGenus"    column="sampleGenus"    />
+        <result property="sampleType"    column="sampleType"    />
+        <result property="sampleNum"    column="sampleNum"    />
+        <result property="filename"    column="filename"    />
+        <result property="remark"    column="remark"    />
+        <result property="fileLocation"    column="fileLocation"    />
+        <result property="sequencingNo"    column="sequencingNo"    />
+        <result property="analysisNo"    column="analysisNo"    />
+        <result property="i7INDEXNO"    column="i7INDEXNO"    />
+        <result property="i7INDEXSequences"    column="i7INDEXSequences"    />
+        <result property="i5INDEXNO"    column="i5INDEXNO"    />
+        <result property="i5INDEXSequences"    column="i5INDEXSequences"    />
+        <result property="experimentType"    column="experimentType"    />
+        <result property="status"    column="status"    />
+        <result property="exclude"    column="back1"    />
+        <result property="downGroup"    column="downGroup"    />
+        <result property="sequencingPlatform"    column="sequencingPlatform"    />
+        <result property="sequencingType"    column="sequencingType"    />
+        <result property="R1SystemName"    column="r1SystemName"    />
+        <result property="R1RawName"    column="r1RawName"    />
+        <result property="R2SystemName"    column="r2SystemName"    />
+        <result property="R2RawName"    column="r2RawName"    />
+        <result property="sampleSeqNo"    column="sampleSeqNo"    />
+    </resultMap>
+
+    <sql id="selectVProjectExperimentSampleVo">
+        select projectNo, projectName, contactName, startDate, endDate, user_id, dept_id, overallDesign, experimentNo, experimentName, experimentDate, orderNum, 
+        SOP, back, summary, sampleNo, oldSampleName, sampleName, sampleFullname, sampleDescription, sampleGroup, sampleGenus, sampleType, sampleNum, 
+        filename, remark, fileLocation, sequencingNo, downGroup, i7INDEXNO, i7INDEXSequences, i5INDEXNO, i5INDEXSequences, experimentType,analysisNo
+        from v_project_experiment_sample v
+    </sql>
+
+    <select id="selectVProjectExperimentSampleList" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+        <include refid="selectVProjectExperimentSampleVo"/>
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="projectName != null  and projectName != ''"> and projectName like concat('%', #{projectName}, '%')</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="startDate != null "> and startDate = #{startDate}</if>
+            <if test="endDate != null "> and endDate = #{endDate}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="experimentNo != null "> and experimentNo = #{experimentNo}</if>
+            <if test="experimentName != null  and experimentName != ''"> and experimentName like concat('%', #{experimentName}, '%')</if>
+            <if test="experimentDate != null "> and experimentDate = #{experimentDate}</if>
+<!-- 			<if test="params.beginDate != null and params.beginDate != ''"> -->
+<!-- 			    AND date_format(experimentDate,'%Y%m%d') &gt;= date_format(#{params.beginDate},'%Y%m%d') -->
+<!-- 			</if> -->
+<!-- 			<if test="params.endDate != null and params.endDate != ''"> -->
+<!-- 			    AND date_format(experimentDate,'%Y%m%d') &lt;= date_format(#{params.endDate},'%Y%m%d') -->
+<!-- 			</if> -->
+            <if test="SOP != null  and SOP != ''"> and SOP = #{SOP}</if>
+            <if test="back != null  and back != ''"> and back = #{back}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="oldSampleName != null  and oldSampleName != ''"> and oldSampleName like concat('%', #{oldSampleName}, '%')</if>
+            <if test="sampleName != null  and sampleName != ''"> and sampleName like concat('%', #{sampleName}, '%')</if>
+            <if test="sampleFullname != null  and sampleFullname != ''"> and sampleFullname like concat('%', #{sampleFullname}, '%')</if>
+            <if test="sampleDescription != null  and sampleDescription != ''"> and sampleDescription like concat('%', #{sampleDescription}, '%')</if>
+            <if test="sampleGroup != null  and sampleGroup != ''"> and sampleGroup = #{sampleGroup}</if>
+            <if test="sampleGenus != null  and sampleGenus != ''"> and sampleGenus = #{sampleGenus}</if>
+            <if test="sampleType != null  and sampleType != ''"> and sampleType = #{sampleType}</if>
+            <if test="sampleNum != null  and sampleNum != ''"> and sampleNum = #{sampleNum}</if>
+            <if test="filename != null  and filename != ''"> and filename like concat('%', #{filename}, '%')</if>
+            <if test="fileLocation != null  and fileLocation != ''"> and fileLocation = #{fileLocation}</if>
+            <if test="sequencingNo != null "> and sequencingNo = #{sequencingNo}</if>
+            <if test="analysisNo != null "> and analysisNo = #{analysisNo}</if>
+            <if test="i7INDEXNO != null  and i7INDEXNO != ''"> and i7INDEXNO = #{i7INDEXNO}</if>
+            <if test="i7INDEXSequences != null  and i7INDEXSequences != ''"> and i7INDEXSequences = #{i7INDEXSequences}</if>
+            <if test="i5INDEXNO != null  and i5INDEXNO != ''"> and i5INDEXNO = #{i5INDEXNO}</if>
+            <if test="i5INDEXSequences != null  and i5INDEXSequences != ''"> and i5INDEXSequences = #{i5INDEXSequences}</if>
+            <if test="experimentType != null  and experimentType != ''"> and experimentType = #{experimentType}</if>
+            <if test="sequencingPlatform != null  and sequencingPlatform != ''"> and sequencingPlatform = #{sequencingPlatform}</if>
+            <if test="sequencingType != null  and sequencingType != ''"> and sequencingType = #{sequencingType}</if>
+        </where>
+    </select>
+    
+    <select id="selectVProjectExperimentSampleList1" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+    	SELECT DISTINCT *
+        FROM v_project_experiment_sample v
+<!--         LEFT JOIN sample_seq_relation ssr ON ssr.sampleNo = v.sampleNo -->
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="projectName != null  and projectName != ''"> and projectName like concat('%', #{projectName}, '%')</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="startDate != null "> and startDate = #{startDate}</if>
+            <if test="endDate != null "> and endDate = #{endDate}</if>
+            <if test="experimentNo != null "> and experimentNo = #{experimentNo}</if>
+            <if test="experimentName != null  and experimentName != ''"> and experimentName like concat('%', #{experimentName}, '%')</if>
+            <if test="experimentDate != null "> and experimentDate = #{experimentDate}</if>
+            <if test="SOP != null  and SOP != ''"> and SOP = #{SOP}</if>
+            <if test="back != null  and back != ''"> and back = #{back}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="oldSampleName != null  and oldSampleName != ''"> and oldSampleName like concat('%', #{oldSampleName}, '%')</if>
+            <if test="sampleName != null  and sampleName != ''"> and sampleName like concat('%', #{sampleName}, '%')</if>
+            <if test="sampleFullname != null  and sampleFullname != ''"> and sampleFullname like concat('%', #{sampleFullname}, '%')</if>
+            <if test="sampleDescription != null  and sampleDescription != ''"> and sampleDescription like concat('%', #{sampleDescription}, '%')</if>
+            <if test="sampleGroup != null  and sampleGroup != ''"> and sampleGroup = #{sampleGroup}</if>
+            <if test="sampleGenus != null  and sampleGenus != ''"> and sampleGenus = #{sampleGenus}</if>
+            <if test="sampleType != null  and sampleType != ''"> and sampleType = #{sampleType}</if>
+            <if test="sampleNum != null  and sampleNum != ''"> and sampleNum = #{sampleNum}</if>
+            <if test="filename != null  and filename != ''"> and filename like concat('%', #{filename}, '%')</if>
+            <if test="fileLocation != null  and fileLocation != ''"> and fileLocation = #{fileLocation}</if>
+            <if test="i7INDEXNO != null  and i7INDEXNO != ''"> and i7INDEXNO = #{i7INDEXNO}</if>
+            <if test="i7INDEXSequences != null  and i7INDEXSequences != ''"> and i7INDEXSequences = #{i7INDEXSequences}</if>
+            <if test="i5INDEXNO != null  and i5INDEXNO != ''"> and i5INDEXNO = #{i5INDEXNO}</if>
+            <if test="i5INDEXSequences != null  and i5INDEXSequences != ''"> and i5INDEXSequences = #{i5INDEXSequences}</if>
+            <if test="experimentType != null  and experimentType != ''"> and experimentType = #{experimentType}</if>
+            <if test="sequencingPlatform != null  and sequencingPlatform != ''"> and sequencingPlatform = #{sequencingPlatform}</if>
+            <if test="sequencingType != null  and sequencingType != ''"> and sequencingType = #{sequencingType}</if>
+	        <if test="sequencingNo != null">
+<!-- 	            AND ( -->
+<!-- 	                v.sampleNo NOT IN ( -->
+<!-- 	                    SELECT sampleNo FROM sample_seq_relation WHERE sequencingNo = #{sequencingNo} -->
+<!-- 	                ) -->
+<!-- 	                AND ( -->
+<!-- 	                    v.projectNo IN ( -->
+<!-- 	                        SELECT project_id FROM project_role WHERE user_id = #{userId} -->
+<!-- 	                    ) OR v.user_id = #{userId} -->
+<!-- 	                ) -->
+<!-- 	            ) -->
+	            AND (
+	                NOT EXISTS (
+	                    SELECT 1 
+	                    FROM sample_seq_relation ssr 
+	                    WHERE ssr.sampleNo = v.sampleNo 
+	                      AND ssr.sequencingNo = #{sequencingNo}
+	                )
+	                AND (
+	                    v.projectNo IN (
+	                        SELECT project_id FROM project_role WHERE user_id = #{userId}
+	                    ) OR v.user_id = #{userId}
+	                )
+	                AND ispublic = 'FALSE'
+	            )
+	         </if>
+        </where>
+        ORDER BY v.experimentDate DESC
+    </select>
+    
+        <select id="selectVProjectExperimentSampleList2" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+    	SELECT v.*,
+    	ssr.r1RawName AS r1RawName,   
+        ssr.r1SystemName AS r1SystemName,
+        ssr.r2RawName AS r2RawName,
+        ssr.r2SystemName AS r2SystemName,
+        ssr.sequencingNo AS sequencingNo
+        FROM v_project_experiment_sample v
+        LEFT JOIN sample_seq_relation ssr ON ssr.sampleNo = v.sampleNo AND ssr.sequencingNo = #{sequencingNo}
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="projectName != null  and projectName != ''"> and projectName like concat('%', #{projectName}, '%')</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="startDate != null "> and startDate = #{startDate}</if>
+            <if test="endDate != null "> and endDate = #{endDate}</if>
+<!--             <if test="userId != null "> and user_id = #{userId}</if> -->
+<!--             <if test="deptId != null "> and dept_id = #{deptId}</if> -->
+            <if test="experimentNo != null "> and experimentNo = #{experimentNo}</if>
+            <if test="experimentName != null  and experimentName != ''"> and experimentName like concat('%', #{experimentName}, '%')</if>
+            <if test="experimentDate != null "> and experimentDate = #{experimentDate}</if>
+            <if test="SOP != null  and SOP != ''"> and SOP = #{SOP}</if>
+            <if test="back != null  and back != ''"> and back = #{back}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="oldSampleName != null  and oldSampleName != ''"> and oldSampleName like concat('%', #{oldSampleName}, '%')</if>
+            <if test="sampleName != null  and sampleName != ''"> and sampleName like concat('%', #{sampleName}, '%')</if>
+            <if test="sampleFullname != null  and sampleFullname != ''"> and sampleFullname like concat('%', #{sampleFullname}, '%')</if>
+            <if test="sampleDescription != null  and sampleDescription != ''"> and sampleDescription like concat('%', #{sampleDescription}, '%')</if>
+            <if test="sampleGroup != null  and sampleGroup != ''"> and sampleGroup = #{sampleGroup}</if>
+            <if test="sampleGenus != null  and sampleGenus != ''"> and sampleGenus = #{sampleGenus}</if>
+            <if test="sampleType != null  and sampleType != ''"> and sampleType = #{sampleType}</if>
+            <if test="sampleNum != null  and sampleNum != ''"> and sampleNum = #{sampleNum}</if>
+            <if test="filename != null  and filename != ''"> and filename like concat('%', #{filename}, '%')</if>
+            <if test="fileLocation != null  and fileLocation != ''"> and fileLocation = #{fileLocation}</if>
+            <if test="i7INDEXNO != null  and i7INDEXNO != ''"> and i7INDEXNO = #{i7INDEXNO}</if>
+            <if test="i7INDEXSequences != null  and i7INDEXSequences != ''"> and i7INDEXSequences = #{i7INDEXSequences}</if>
+            <if test="i5INDEXNO != null  and i5INDEXNO != ''"> and i5INDEXNO = #{i5INDEXNO}</if>
+            <if test="i5INDEXSequences != null  and i5INDEXSequences != ''"> and i5INDEXSequences = #{i5INDEXSequences}</if>
+            <if test="experimentType != null  and experimentType != ''"> and experimentType = #{experimentType}</if>
+            <if test="sequencingPlatform != null  and sequencingPlatform != ''"> and sequencingPlatform = #{sequencingPlatform}</if>
+            <if test="sequencingType != null  and sequencingType != ''"> and sequencingType = #{sequencingType}</if>
+            <if test="sequencingNo != null"> and ssr.sequencingNo IS NOT NULL</if>
+        </where>
+    </select>
+    
+    <select id="selectVProjectExperimentSampleSeqList" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+    	SELECT *
+        FROM v_project_experiment v
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="ispublic != null "> and ispublic = #{ispublic}</if>
+            <if test="projectName != null  and projectName != ''"> and projectName like concat('%', #{projectName}, '%')</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="startDate != null "> and startDate = #{startDate}</if>
+            <if test="endDate != null "> and endDate = #{endDate}</if>
+            <if test="experimentNo != null "> and experimentNo = #{experimentNo}</if>
+            <if test="experimentName != null  and experimentName != ''"> and experimentName like concat('%', #{experimentName}, '%')</if>
+            <if test="experimentDate != null "> and experimentDate = #{experimentDate}</if>
+            <if test="SOP != null  and SOP != ''"> and SOP = #{SOP}</if>
+            <if test="back != null  and back != ''"> and back = #{back}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="oldSampleName != null  and oldSampleName != ''"> and oldSampleName like concat('%', #{oldSampleName}, '%')</if>
+            <if test="sampleName != null  and sampleName != ''"> and sampleName like concat('%', #{sampleName}, '%')</if>
+            <if test="sampleFullname != null  and sampleFullname != ''"> and sampleFullname like concat('%', #{sampleFullname}, '%')</if>
+            <if test="sampleDescription != null  and sampleDescription != ''"> and sampleDescription like concat('%', #{sampleDescription}, '%')</if>
+            <if test="sampleGroup != null  and sampleGroup != ''"> and sampleGroup = #{sampleGroup}</if>
+            <if test="sampleGenus != null  and sampleGenus != ''"> and sampleGenus = #{sampleGenus}</if>
+            <if test="sampleType != null  and sampleType != ''"> and sampleType = #{sampleType}</if>
+            <if test="sampleNum != null  and sampleNum != ''"> and sampleNum = #{sampleNum}</if>
+            <if test="filename != null  and filename != ''"> and filename like concat('%', #{filename}, '%')</if>
+            <if test="fileLocation != null  and fileLocation != ''"> and fileLocation = #{fileLocation}</if>
+            <if test="i7INDEXNO != null  and i7INDEXNO != ''"> and i7INDEXNO = #{i7INDEXNO}</if>
+            <if test="i7INDEXSequences != null  and i7INDEXSequences != ''"> and i7INDEXSequences = #{i7INDEXSequences}</if>
+            <if test="i5INDEXNO != null  and i5INDEXNO != ''"> and i5INDEXNO = #{i5INDEXNO}</if>
+            <if test="i5INDEXSequences != null  and i5INDEXSequences != ''"> and i5INDEXSequences = #{i5INDEXSequences}</if>
+            <if test="experimentType != null  and experimentType != ''"> and experimentType = #{experimentType}</if>
+            <if test="sequencingPlatform != null  and sequencingPlatform != ''"> and sequencingPlatform = #{sequencingPlatform}</if>
+            <if test="sequencingType != null  and sequencingType != ''"> and sequencingType = #{sequencingType}</if>            
+        </where>
+    </select>    
+    
+    <select id="selectVProjectExperimentSampleSeqListByProjectNo" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+    	SELECT *
+        FROM v_project_experiment v
+        WHERE projectNo = #{projectNo}
+    </select> 
+    
+    <select id="selectVProjectExperimentSampleSeqByProjectNo" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+    	SELECT *
+        FROM v_project_experiment_sample_seq v
+        WHERE projectNo = #{projectNo}
+    </select> 
+    
+    <select id="selectVProjectExperimentSampleList3" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+    	SELECT *
+        FROM v_project_experiment_sample_seq v
+<!--         LEFT JOIN sample_ana_relation sar ON sar.sampleNo = v.sampleNo -->
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="ispublic != null "> and ispublic = #{ispublic}</if>
+            <if test="projectName != null  and projectName != ''"> and projectName like concat('%', #{projectName}, '%')</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="startDate != null "> and startDate = #{startDate}</if>
+            <if test="endDate != null "> and endDate = #{endDate}</if>
+            <if test="experimentNo != null "> and experimentNo = #{experimentNo}</if>
+            <if test="experimentName != null  and experimentName != ''"> and experimentName like concat('%', #{experimentName}, '%')</if>
+            <if test="experimentDate != null "> and experimentDate = #{experimentDate}</if>
+            <if test="SOP != null  and SOP != ''"> and SOP = #{SOP}</if>
+            <if test="back != null  and back != ''"> and back = #{back}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="oldSampleName != null  and oldSampleName != ''"> and oldSampleName like concat('%', #{oldSampleName}, '%')</if>
+            <if test="sampleName != null  and sampleName != ''"> and sampleName like concat('%', #{sampleName}, '%')</if>
+            <if test="sampleFullname != null  and sampleFullname != ''"> and sampleFullname like concat('%', #{sampleFullname}, '%')</if>
+            <if test="sampleDescription != null  and sampleDescription != ''"> and sampleDescription like concat('%', #{sampleDescription}, '%')</if>
+            <if test="sampleGroup != null  and sampleGroup != ''"> and sampleGroup = #{sampleGroup}</if>
+            <if test="sampleGenus != null  and sampleGenus != ''"> and sampleGenus = #{sampleGenus}</if>
+            <if test="sampleType != null  and sampleType != ''"> and sampleType = #{sampleType}</if>
+            <if test="sampleNum != null  and sampleNum != ''"> and sampleNum = #{sampleNum}</if>
+            <if test="filename != null  and filename != ''"> and filename like concat('%', #{filename}, '%')</if>
+            <if test="fileLocation != null  and fileLocation != ''"> and fileLocation = #{fileLocation}</if>
+            <if test="i7INDEXNO != null  and i7INDEXNO != ''"> and i7INDEXNO = #{i7INDEXNO}</if>
+            <if test="i7INDEXSequences != null  and i7INDEXSequences != ''"> and i7INDEXSequences = #{i7INDEXSequences}</if>
+            <if test="i5INDEXNO != null  and i5INDEXNO != ''"> and i5INDEXNO = #{i5INDEXNO}</if>
+            <if test="i5INDEXSequences != null  and i5INDEXSequences != ''"> and i5INDEXSequences = #{i5INDEXSequences}</if>
+            <if test="experimentType != null  and experimentType != ''"> and experimentType = #{experimentType}</if>
+            <if test="sequencingPlatform != null  and sequencingPlatform != ''"> and sequencingPlatform = #{sequencingPlatform}</if>
+            <if test="sequencingType != null  and sequencingType != ''"> and sequencingType = #{sequencingType}</if>            
+	        <if test="analysisNo != null">
+	            AND (
+	                NOT EXISTS (
+	                    SELECT 1 FROM sample_ana_relation sar 
+	                    WHERE sar.sampleSeqNo = v.sampleSeqNo AND sar.analysisNo = #{analysisNo}
+	                )
+	                AND (
+	                    v.projectNo IN (
+	                        SELECT project_id FROM project_role WHERE user_id = #{userId}
+	                    ) OR v.user_id = #{userId} OR v.ispublic = 'TRUE'
+	                )
+	            )
+	         </if>
+        </where>
+        ORDER BY v.experimentDate DESC
+    </select>
+    
+        <select id="selectVProjectExperimentSampleList4" parameterType="VProjectExperimentSample" resultMap="VProjectExperimentSampleResult">
+    	SELECT  v.*,
+			    sar.STATUS,
+			    sar.back1,
+			    sar.downGroup
+        FROM v_project_experiment_sample_seq v
+        LEFT JOIN sample_ana_relation sar ON sar.sampleSeqNo = v.sampleSeqNo AND sar.analysisNo = #{analysisNo}
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="projectName != null  and projectName != ''"> and projectName like concat('%', #{projectName}, '%')</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="startDate != null "> and startDate = #{startDate}</if>
+            <if test="endDate != null "> and endDate = #{endDate}</if>
+<!--             <if test="userId != null "> and v.user_id = #{userId}</if> -->
+<!--             <if test="deptId != null "> and v.dept_id = #{deptId}</if> -->
+            <if test="experimentNo != null "> and experimentNo = #{experimentNo}</if>
+            <if test="experimentName != null  and experimentName != ''"> and experimentName like concat('%', #{experimentName}, '%')</if>
+            <if test="experimentDate != null "> and experimentDate = #{experimentDate}</if>
+            <if test="SOP != null  and SOP != ''"> and SOP = #{SOP}</if>
+            <if test="back != null  and back != ''"> and back = #{back}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="oldSampleName != null  and oldSampleName != ''"> and oldSampleName like concat('%', #{oldSampleName}, '%')</if>
+            <if test="sampleName != null  and sampleName != ''"> and sampleName like concat('%', #{sampleName}, '%')</if>
+            <if test="sampleFullname != null  and sampleFullname != ''"> and sampleFullname like concat('%', #{sampleFullname}, '%')</if>
+            <if test="sampleDescription != null  and sampleDescription != ''"> and sampleDescription like concat('%', #{sampleDescription}, '%')</if>
+            <if test="sampleGroup != null  and sampleGroup != ''"> and sampleGroup = #{sampleGroup}</if>
+            <if test="sampleGenus != null  and sampleGenus != ''"> and sampleGenus = #{sampleGenus}</if>
+            <if test="sampleType != null  and sampleType != ''"> and sampleType = #{sampleType}</if>
+            <if test="sampleNum != null  and sampleNum != ''"> and sampleNum = #{sampleNum}</if>
+            <if test="filename != null  and filename != ''"> and filename like concat('%', #{filename}, '%')</if>
+            <if test="fileLocation != null  and fileLocation != ''"> and fileLocation = #{fileLocation}</if>
+            <if test="i7INDEXNO != null  and i7INDEXNO != ''"> and i7INDEXNO = #{i7INDEXNO}</if>
+            <if test="i7INDEXSequences != null  and i7INDEXSequences != ''"> and i7INDEXSequences = #{i7INDEXSequences}</if>
+            <if test="i5INDEXNO != null  and i5INDEXNO != ''"> and i5INDEXNO = #{i5INDEXNO}</if>
+            <if test="i5INDEXSequences != null  and i5INDEXSequences != ''"> and i5INDEXSequences = #{i5INDEXSequences}</if>
+            <if test="experimentType != null  and experimentType != ''"> and experimentType = #{experimentType}</if>
+            <if test="sequencingPlatform != null  and sequencingPlatform != ''"> and sequencingPlatform = #{sequencingPlatform}</if>
+            <if test="sequencingType != null  and sequencingType != ''"> and sequencingType = #{sequencingType}</if>            
+            <if test="analysisNo != null"> and sar.analysisNo IS NOT NULL</if>
+        </where>
+    </select>
+    
+    <select id="selectVProjectExperimentSampleByProjectNo" parameterType="Long" resultMap="VProjectExperimentSampleResult">
+        <include refid="selectVProjectExperimentSampleVo"/>
+        where projectNo = #{projectNo}
+    </select>
+    
+    <select id="selectVProjectExperimentSampleBySampleNo" parameterType="Long" resultMap="VProjectExperimentSampleResult">
+    	SELECT *
+        FROM v_project_experiment_sample_seq v
+        where sampleSeqNo = #{sampleSeqNo}
+    </select>       
+    
+    <select id="getSamplesBySampleSeqNos" parameterType="Long" resultMap="VProjectExperimentSampleResult">
+	    SELECT * 
+	    FROM v_project_experiment_sample_seq
+	    <where>
+	        <if test="list != null and !list.isEmpty()">
+	            sampleSeqNo IN
+	            <foreach item="seqNo" collection="list" 
+	                    open="(" separator="," close=")">
+	                #{seqNo}
+	            </foreach>
+	        </if>
+	        <if test="list == null or list.isEmpty()">
+	            1=0 
+	        </if>
+	    </where> 
+    </select>
+
+    <insert id="insertVProjectExperimentSample" parameterType="VProjectExperimentSample">
+        insert into v_project_experiment_sample
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null">projectNo,</if>
+            <if test="projectName != null">projectName,</if>
+            <if test="contactName != null">contactName,</if>
+            <if test="startDate != null">startDate,</if>
+            <if test="endDate != null">endDate,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="experimentNo != null">experimentNo,</if>
+            <if test="experimentName != null">experimentName,</if>
+            <if test="experimentDate != null">experimentDate,</if>
+            <if test="SOP != null">SOP,</if>
+            <if test="back != null">back,</if>
+            <if test="sampleNo != null">sampleNo,</if>
+            <if test="oldSampleName != null">oldSampleName,</if>
+            <if test="sampleName != null">sampleName,</if>
+            <if test="sampleFullname != null">sampleFullname,</if>
+            <if test="sampleDescription != null">sampleDescription,</if>
+            <if test="sampleGroup != null">sampleGroup,</if>
+            <if test="sampleGenus != null">sampleGenus,</if>
+            <if test="sampleType != null">sampleType,</if>
+            <if test="sampleNum != null">sampleNum,</if>
+            <if test="filename != null">filename,</if>
+            <if test="remark != null">remark,</if>
+            <if test="fileLocation != null">fileLocation,</if>
+            <if test="sequencingNo != null">sequencingNo,</if>
+            <if test="analysisNo != null">analysisNo,</if>
+            <if test="i7INDEXNO != null">i7INDEXNO,</if>
+            <if test="i7INDEXSequences != null">i7INDEXSequences,</if>
+            <if test="i5INDEXNO != null">i5INDEXNO,</if>
+            <if test="i5INDEXSequences != null">i5INDEXSequences,</if>
+            <if test="experimentType != null">experimentType,</if>
+            <if test="sequencingPlatform != null">sequencingPlatform,</if>
+            <if test="sequencingType != null">sequencingType,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null">#{projectNo},</if>
+            <if test="projectName != null">#{projectName},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="experimentNo != null">#{experimentNo},</if>
+            <if test="experimentName != null">#{experimentName},</if>
+            <if test="experimentDate != null">#{experimentDate},</if>
+            <if test="SOP != null">#{SOP},</if>
+            <if test="back != null">#{back},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="oldSampleName != null">#{oldSampleName},</if>
+            <if test="sampleName != null">#{sampleName},</if>
+            <if test="sampleFullname != null">#{sampleFullname},</if>
+            <if test="sampleDescription != null">#{sampleDescription},</if>
+            <if test="sampleGroup != null">#{sampleGroup},</if>
+            <if test="sampleGenus != null">#{sampleGenus},</if>
+            <if test="sampleType != null">#{sampleType},</if>
+            <if test="sampleNum != null">#{sampleNum},</if>
+            <if test="filename != null">#{filename},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="fileLocation != null">#{fileLocation},</if>
+            <if test="sequencingNo != null">#{sequencingNo},</if>
+            <if test="analysisNo != null">#{analysisNo},</if>
+            <if test="i7INDEXNO != null">#{i7INDEXNO},</if>
+            <if test="i7INDEXSequences != null">#{i7INDEXSequences},</if>
+            <if test="i5INDEXNO != null">#{i5INDEXNO},</if>
+            <if test="i5INDEXSequences != null">#{i5INDEXSequences},</if>
+            <if test="experimentType != null">#{experimentType},</if>
+            <if test="sequencingPlatform != null">#{sequencingPlatform},</if>
+            <if test="sequencingType != null">#{sequencingType},</if>
+         </trim>
+    </insert>
+
+    <update id="updateVProjectExperimentSample" parameterType="VProjectExperimentSample">
+        update v_project_experiment_sample
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectName != null">projectName = #{projectName},</if>
+            <if test="contactName != null">contactName = #{contactName},</if>
+            <if test="startDate != null">startDate = #{startDate},</if>
+            <if test="endDate != null">endDate = #{endDate},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="experimentNo != null">experimentNo = #{experimentNo},</if>
+            <if test="experimentName != null">experimentName = #{experimentName},</if>
+            <if test="experimentDate != null">experimentDate = #{experimentDate},</if>
+            <if test="SOP != null">SOP = #{SOP},</if>
+            <if test="back != null">back = #{back},</if>
+            <if test="sampleNo != null">sampleNo = #{sampleNo},</if>
+            <if test="oldSampleName != null">oldSampleName = #{oldSampleName},</if>
+            <if test="sampleName != null">sampleName = #{sampleName},</if>
+            <if test="sampleFullname != null">sampleFullname = #{sampleFullname},</if>
+            <if test="sampleDescription != null">sampleDescription = #{sampleDescription},</if>
+            <if test="sampleGroup != null">sampleGroup = #{sampleGroup},</if>
+            <if test="sampleGenus != null">sampleGenus = #{sampleGenus},</if>
+            <if test="sampleType != null">sampleType = #{sampleType},</if>
+            <if test="sampleNum != null">sampleNum = #{sampleNum},</if>
+            <if test="filename != null">filename = #{filename},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="fileLocation != null">fileLocation = #{fileLocation},</if>
+            <if test="sequencingNo != null">sequencingNo = #{sequencingNo},</if>
+            <if test="analysisNo != null">sequencingNo = #{analysisNo},</if>
+            <if test="i7INDEXNO != null">i7INDEXNO = #{i7INDEXNO},</if>
+            <if test="i7INDEXSequences != null">i7INDEXSequences = #{i7INDEXSequences},</if>
+            <if test="i5INDEXNO != null">i5INDEXNO = #{i5INDEXNO},</if>
+            <if test="i5INDEXSequences != null">i5INDEXSequences = #{i5INDEXSequences},</if>
+            <if test="experimentType != null">experimentType = #{experimentType},</if>
+            <if test="sequencingPlatform != null">sequencingPlatform = #{sequencingPlatform},</if>
+            <if test="sequencingType != null">sequencingType = #{sequencingType},</if>
+        </trim>
+        where projectNo = #{projectNo}
+    </update>
+
+    <delete id="deleteVProjectExperimentSampleByProjectNo" parameterType="Long">
+        delete from v_project_experiment_sample where projectNo = #{projectNo}
+    </delete>
+
+    <delete id="deleteVProjectExperimentSampleByProjectNos" parameterType="String">
+        delete from v_project_experiment_sample where projectNo in 
+        <foreach item="projectNo" collection="array" open="(" separator="," close=")">
+            #{projectNo}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteSequencingItems" parameterType="String">
+        delete from sample_seq_relation
+        where sequencingNo = #{sequencingNo}
+        and sampleNo in
+        <foreach item="sampleNo" collection="sampleNos" open="(" separator="," close=")">
+        #{sampleNo}
+       </foreach>
+    </delete>
+    
+    <delete id="deleteAnalysisItems" parameterType="String">
+        delete from sample_ana_relation
+        where analysisNo = #{analysisNo}
+        and sampleSeqNo in
+        <foreach item="sampleSeqNo" collection="sampleSeqNos" open="(" separator="," close=")">
+        #{sampleSeqNo}
+       </foreach>
+    </delete>
+    
+    <insert id="insertSequencingItems" parameterType="String">
+        INSERT INTO `sample_seq_relation` (`sequencingNo`, `sampleNo`) VALUES 
+        <foreach item="sampleNo" collection="sampleNos" open="" separator="," close="">
+             (#{sequencingNo}, #{sampleNo})
+        </foreach>
+    </insert>
+
+    <insert id="insertAnalysisItems" parameterType="String">
+        INSERT INTO `sample_ana_relation` (`analysisNo`, `sampleSeqNo`,`back1`) VALUES 
+        <foreach item="sampleSeqNo" collection="sampleSeqNos" open="" separator="," close="">
+             (#{analysisNo}, #{sampleSeqNo}, #{exclude})
+        </foreach>
+    </insert>
+
+</mapper>

@@ -1,0 +1,8 @@
+postQc:
+  species:
+    human:
+#      rRNA_bed: "/home/liyinong/dbms/references/GRCh38/GRCh38_rRNA.bed"
+      annotation_bed: "/home/liyinong/dbms/references/Homo_sapiens/hg38_GENCODE_V47.bed"
+    mus:
+#      rRNA_bed: "/home/liyinong/dbms/references/GRCh38/GRCh38_rRNA.bed"
+      annotation_bed: "/home/liyinong/dbms/references/mouse/GRCm39_GENCODE_VM36.bed"

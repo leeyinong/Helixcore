@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.project.projectItems.mapper.ProjectItemsMapper">
+    
+    <resultMap type="ProjectItems" id="ProjectItemsResult">
+        <result property="projectNo"    column="projectNo"    />
+        <result property="projectName"    column="projectName"    />
+        <result property="createDate"    column="createDate"    />
+        <result property="startDate"    column="startDate"    />
+        <result property="endDate"    column="endDate"    />
+        <result property="contactName"    column="contactName"    />
+        <result property="phone"    column="phone"    />
+        <result property="email"    column="email"    />
+        <result property="organization"    column="organization"    />
+        <result property="adress"    column="adress"    />
+        <result property="overallDesign"    column="overallDesign"    />
+        <result property="userId"    column="user_id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="ispublic"    column="ispublic"    />
+    </resultMap>
+
+    <sql id="selectProjectItemsVo">
+        select projectNo, projectName, createDate, startDate, endDate, contactName, phone, email, organization, adress, overallDesign, user_id, dept_id, ispublic from project_items t
+    </sql>
+    
+    <sql id="selectProjectRoleVo">
+        select id, user_id, project_id from project_role
+    </sql>
+
+    <select id="selectProjectItemsList" parameterType="ProjectItems" resultMap="ProjectItemsResult">
+        <include refid="selectProjectItemsVo"/>
+        <where>  
+            <if test="projectName != null  and projectName != ''"> and projectName like concat('%', #{projectName}, '%')</if>
+<!--             <if test="createDate != null "> and createDate = #{createDate}</if> -->
+<!-- 			<if test="startDate != null and endDate != null ">  -->
+<!-- 			    and startDate BETWEEN #{startDate} AND #{endDate} -->
+<!-- 			</if> -->
+			<if test="params.beginDate != null and params.beginDate != ''">
+			    AND date_format(startDate,'%Y%m%d') &gt;= date_format(#{params.beginDate},'%Y%m%d')
+			</if>
+			<if test="params.endDate != null and params.endDate != ''">
+			    AND date_format(startDate,'%Y%m%d') &lt;= date_format(#{params.endDate},'%Y%m%d')
+			</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="organization != null  and organization != ''"> and organization = #{organization}</if>
+            <if test="adress != null  and adress != ''"> and adress = #{adress}</if>
+            <if test="overallDesign != null  and overallDesign != ''"> and overallDesign = #{overallDesign}</if>
+<!--             <if test="userId != 1 "> -->
+<!--             and projectNo in(select project_id from project_role where user_id = #{userId}) or user_id = #{userId}</if> -->
+			<if test="userId != 1 ">
+			${params.dataScope}
+			AND ispublic = 'FALSE'
+			or (projectNo in(select project_id from project_role where user_id = #{userId}) OR user_id = #{userId}) AND ispublic = 'FALSE'
+			</if>
+			<if test="userId == 1 ">
+			AND ispublic = 'FALSE'
+			</if>
+            <!-- 数据范围过滤 -->
+<!-- 		    ${params.dataScope} -->
+        </where>
+    </select>
+    
+    <select id="selectProjectItemsByProjectNo" parameterType="Long" resultMap="ProjectItemsResult">
+        <include refid="selectProjectItemsVo"/>
+        where projectNo = #{projectNo}
+    </select>
+
+    <select id="selectProjectItemsByProjectNo1" parameterType="Long" resultMap="ProjectItemsResult">
+        <include refid="selectProjectItemsVo"/>
+        where projectNo = #{projectNo}
+    </select>
+
+    <insert id="insertProjectItems" parameterType="ProjectItems" useGeneratedKeys="true" keyProperty="projectNo">
+        insert into project_items
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectName != null">projectName,</if>
+            <if test="createDate != null">createDate,</if>
+            <if test="startDate != null">startDate,</if>
+            <if test="endDate != null">endDate,</if>
+            <if test="contactName != null">contactName,</if>
+            <if test="phone != null">phone,</if>
+            <if test="email != null">email,</if>
+            <if test="organization != null">organization,</if>
+            <if test="adress != null">adress,</if>
+            <if test="overallDesign != null">overallDesign,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="ispublic != null">ispublic,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectName != null">#{projectName},</if>
+            <if test="createDate != null">#{createDate},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="email != null">#{email},</if>
+            <if test="organization != null">#{organization},</if>
+            <if test="adress != null">#{adress},</if>
+            <if test="overallDesign != null">#{overallDesign},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="ispublic != null">#{ispublic},</if>
+         </trim>
+    </insert>
+
+    <update id="updateProjectItems" parameterType="ProjectItems">
+        update project_items
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectName != null">projectName = #{projectName},</if>
+            <if test="createDate != null">createDate = #{createDate},</if>
+            <if test="startDate != null">startDate = #{startDate},</if>
+            <if test="endDate != null">endDate = #{endDate},</if>
+            <if test="contactName != null">contactName = #{contactName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="organization != null">organization = #{organization},</if>
+            <if test="adress != null">adress = #{adress},</if>
+            <if test="overallDesign != null">overallDesign = #{overallDesign},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="ispublic != null">ispublic = #{ispublic},</if>
+        </trim>
+        where projectNo = #{projectNo}
+    </update>
+
+    <delete id="deleteProjectItemsByProjectNo" parameterType="Long">
+        delete from project_items where projectNo = #{projectNo}
+    </delete>
+
+    <delete id="deleteProjectItemsByProjectNos" parameterType="String">
+        delete from project_items where projectNo in 
+        <foreach item="projectNo" collection="array" open="(" separator="," close=")">
+            #{projectNo}
+        </foreach>
+    </delete>
+
+</mapper>

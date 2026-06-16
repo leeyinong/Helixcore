@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.subAnalysis.subAnalysisItems.mapper.SubAnalysisItemsMapper">
+    
+    <resultMap type="SubAnalysisItems" id="SubAnalysisItemsResult">
+        <result property="subAnalysisNo"    column="subAnalysisNo"    />
+        <result property="analysisNo"    column="analysisNo"    />
+        <result property="flowNo"    column="flowNo"    />
+        <result property="script"    column="script"    />
+        <result property="runTime"    column="runTime"    />
+        <result property="endTime"    column="endTime"    />
+        <result property="runStatus"    column="runStatus"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+        <result property="back3"    column="back3"    />
+        <result property="back4"    column="back4"    />
+        <result property="analysisProName"    column="analysisProName"    />
+        <result property="subAnsisPath"    column="subAnsisPath"    />
+        <result property="statusSummary"    column="statusSummary"    />
+    </resultMap>
+
+    <sql id="selectSubAnalysisItemsVo">
+        select subAnalysisNo, analysisNo, flowNo, script, runTime, endTime, runStatus, back1, back2, back3, back4,analysisProName,subAnsisPath  from sub_analysis_items
+    </sql>
+
+<!--     <select id="selectSubAnalysisItemsList" parameterType="SubAnalysisItems" resultMap="SubAnalysisItemsResult"> -->
+<!--         <include refid="selectSubAnalysisItemsVo"/> -->
+<!--         <where>   -->
+<!--             <if test="analysisNo != null "> and analysisNo = #{analysisNo}</if> -->
+<!--             <if test="script != null  and script != ''"> and script = #{script}</if> -->
+<!--             <if test="runTime != null "> and runTime = #{runTime}</if> -->
+<!--             <if test="runStatus != null  and runStatus != ''"> and runStatus = #{runStatus}</if> -->
+<!--             <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if> -->
+<!--             <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if> -->
+<!--             <if test="back3 != null  and back3 != ''"> and back3 = #{back3}</if> -->
+<!--             <if test="back4 != null  and back4 != ''"> and back4 = #{back4}</if> -->
+<!--             <if test="subAnsisPath != null  and subAnsisPath != ''"> and subAnsisPath = #{subAnsisPath}</if> -->
+<!--             <if test="analysisProName != null  and analysisProName != ''"> and analysisProName = #{analysisProName}</if> -->
+<!--         </where> -->
+<!--         ORDER BY  -->
+<!--         back1 ASC,  -->
+<!--         CAST(script AS UNSIGNED) ASC  -->
+<!--     </select> -->
+
+	<select id="selectSubAnalysisItemsList" parameterType="SubAnalysisItems" resultMap="SubAnalysisItemsResult">
+	    SELECT 
+	        sai.*, 
+		    CONCAT(
+		        '成功：', COALESCE(SUM(CASE WHEN sar.analysisNo IS NOT NULL AND str.status = 'completed' THEN 1 ELSE 0 END), 0),
+		        '，失败：', COALESCE(SUM(CASE WHEN sar.analysisNo IS NOT NULL AND str.status = 'failed' THEN 1 ELSE 0 END), 0),
+		        '，待执行：', COALESCE(SUM(CASE WHEN sar.analysisNo IS NOT NULL AND str.status = 'uncompleted' THEN 1 ELSE 0 END), 0)
+		    ) AS statusSummary 
+	    FROM (
+	        <include refid="selectSubAnalysisItemsVo"/>  
+	    ) sai
+	    LEFT JOIN sample_task_relation str 
+	        ON sai.subAnalysisNo = str.subAnalysisNo 
+	    LEFT JOIN sample_ana_relation sar 
+	        ON str.analysisNo = sar.analysisNo 
+	        AND str.sampleSeqNo = sar.sampleSeqNo 
+	        AND sar.back1 = 'false' 
+	    <where>  
+<!-- 	        原有过滤条件保持不变 -->
+	        <if test="analysisNo != null "> and sai.analysisNo = #{analysisNo}</if>
+	        <if test="flowNo != null "> and sai.flowNo = #{flowNo}</if>
+	        <if test="script != null  and script != ''"> and sai.script = #{script}</if>
+	        <if test="runTime != null "> and sai.runTime = #{runTime}</if>
+	        <if test="runStatus != null  and runStatus != ''"> and sai.runStatus = #{runStatus}</if>
+	        <if test="back1 != null  and back1 != ''"> and sai.back1 = #{back1}</if>
+	        <if test="back2 != null  and back2 != ''"> and sai.back2 = #{back2}</if>
+	        <if test="back3 != null  and back3 != ''"> and sai.back3 = #{back3}</if>
+	        <if test="back4 != null  and back4 != ''"> and sai.back4 = #{back4}</if>
+	        <if test="subAnsisPath != null  and subAnsisPath != ''"> and sai.subAnsisPath = #{subAnsisPath}</if>
+	        <if test="analysisProName != null  and analysisProName != ''"> and sai.analysisProName = #{analysisProName}</if>
+	    </where>
+	    GROUP BY sai.subAnalysisNo  
+	    ORDER BY 
+	        sai.back1 ASC, 
+	        CAST(sai.script AS UNSIGNED) ASC  
+	</select>
+    
+    <select id="selectSubAnalysisItemsBySubAnalysisNo" parameterType="Long" resultMap="SubAnalysisItemsResult">
+        <include refid="selectSubAnalysisItemsVo"/>
+        where subAnalysisNo = #{subAnalysisNo}
+    </select>
+    
+    <select id="selectSubAnalysisItemsListByAnalysisNo" parameterType="Long" resultMap="SubAnalysisItemsResult">
+        <include refid="selectSubAnalysisItemsVo"/>
+        where analysisNo = #{analysisNo}
+    </select>
+    
+    <select id="selectSubAnalysisItemsByFlowNoAnalysisNo" resultMap="SubAnalysisItemsResult">
+        <include refid="selectSubAnalysisItemsVo"/>
+        where flowNo = #{flowNo} and analysisNo = #{analysisNo}
+    </select>
+    
+    <select id="checkMethodExists" resultType="int">
+    SELECT COUNT(1) 
+    FROM sub_analysis_items 
+    WHERE  flowNo = #{flowNo} and analysisNo = #{analysisNo}
+	</select>
+    
+    <insert id="insertSubAnalysisItems" parameterType="SubAnalysisItems" useGeneratedKeys="true" keyProperty="subAnalysisNo">
+        insert into sub_analysis_items
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="subAnalysisNo != null">subAnalysisNo,</if>
+            <if test="analysisNo != null">analysisNo,</if>
+            <if test="flowNo != null">flowNo,</if>
+            <if test="script != null">script,</if>
+            <if test="runTime != null">runTime,</if>
+            <if test="endTime != null">endTime,</if>
+            <if test="runStatus != null">runStatus,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+            <if test="back3 != null">back3,</if>
+            <if test="back4 != null">back4,</if>
+            <if test="analysisProName != null">analysisProName,</if>
+            <if test="subAnsisPath != null">subAnsisPath,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="subAnalysisNo != null">#{subAnalysisNo},</if>
+            <if test="analysisNo != null">#{analysisNo},</if>
+            <if test="flowNo != null">#{flowNo},</if>
+            <if test="script != null">#{script},</if>
+            <if test="runTime != null">#{runTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+            <if test="runStatus != null">#{runStatus},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+            <if test="back3 != null">#{back3},</if>
+            <if test="back4 != null">#{back4},</if>
+            <if test="analysisProName != null">#{analysisProName},</if>
+            <if test="subAnsisPath != null">#{subAnsisPath},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSubAnalysisItems" parameterType="SubAnalysisItems">
+        update sub_analysis_items
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="analysisNo != null">analysisNo = #{analysisNo},</if>
+            <if test="flowNo != null">flowNo = #{flowNo},</if>
+            <if test="script != null">script = #{script},</if>
+            <if test="runTime != null">runTime = #{runTime},</if>
+            <if test="endTime != null">endTime = #{endTime},</if>
+            <if test="runStatus != null">runStatus = #{runStatus},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+            <if test="back3 != null">back3 = #{back3},</if>
+            <if test="back4 != null">back4 = #{back4},</if>
+            <if test="analysisProName != null">analysisProName = #{analysisProName},</if>
+            <if test="subAnsisPath != null">subAnsisPath = #{subAnsisPath},</if>
+        </trim>
+        where subAnalysisNo = #{subAnalysisNo}
+    </update>
+
+    <delete id="deleteSubAnalysisItemsBySubAnalysisNo" parameterType="Long">
+        delete from sub_analysis_items where subAnalysisNo = #{subAnalysisNo}
+    </delete>
+
+    <delete id="deleteSubAnalysisItemsBySubAnalysisNos" parameterType="String">
+        delete from sub_analysis_items where subAnalysisNo in 
+        <foreach item="subAnalysisNo" collection="array" open="(" separator="," close=")">
+            #{subAnalysisNo}
+        </foreach>
+    </delete>
+
+</mapper>

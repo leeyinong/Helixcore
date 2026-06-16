@@ -1,0 +1,129 @@
+{
+  "tools": [
+    {
+      "id": "Trimmomatic",
+      "name": "Trimmomatic",
+      "description": "Trimmomatic performs a variety of useful trimming tasks for illumina paired-end and single ended data.The selection of trimming steps and their associated parameters are supplied on the command line.",
+      "documentation": "http://www.usadellab.org/cms/?page=trimmomatic",
+      "parameters": [
+        {
+          "param": "ILLUMINACLIP",
+          "type": "text",
+          "required": true,
+          "description": "Cut adapter and other illumina-specific sequences from the read."
+        },
+        {
+          "param": "SLIDINGWINDOW",
+          "type": "text",
+          "default": "4:20",
+          "description": "Perform a sliding window trimming, cutting once the average quality within the window falls below a threshold."
+        },
+        {
+          "param": "LEADING",
+          "type": "integer",
+          "default": 3,
+          "description": "Cut bases off the start of a read, if below a threshold quality"
+        },
+        {
+          "param": "TRAILING",
+          "type": "integer",
+          "default": 3,
+          "description": "Cut bases off the end of a read, if below a threshold quality"
+        },
+        {
+          "param": "MINLEN",
+          "type": "integer",
+          "default": 36,
+          "description": "Drop the read if it is below a specified length"
+        }
+      ]
+    },
+    {
+      "id": "STAR",
+      "name": "STAR",
+      "description": "Spliced Transcripts Alignment to a Reference",
+      "documentation": "https://github.com/alexdobin/STAR",
+      "parameters": [
+        {
+          "param": "--genomeDir",
+          "type": "path",
+          "required": true,
+          "description": "string: path to the directory where genome files are stored (for --runMode alignReads) or will be generated (for --runMode generateGenome)"
+        },
+        {
+          "param": "--readFilesIn",
+          "type": "path",
+          "required": true,
+          "description": "string(s): paths to files that contain input read1 (and, if needed,  read2)"
+        },
+        {
+          "param": "--outFileNamePrefix",
+          "type": "text",
+          "default": "./",
+          "description": "string: output files name prefix (including full or relative path). Can only be defined on the command line."
+        },
+        {
+          "param": "--runThreadN",
+          "type": "integer",
+          "default": 1,
+          "description": "int: number of threads to run STAR"
+        },
+        {
+          "param": "--outSAMtype",
+          "type": "enum",
+          "options": ["SAM", "BAM"],
+          "default": "SAM",
+          "description": "strings: type of SAM/BAM output"
+        },
+        {
+          "param": "--quantMode",
+          "type": "text",
+          "description": "string(s): types of quantification requested"
+        }
+      ]
+    },
+    {
+      "id": "featureCounts",
+      "name": "featureCounts",
+      "description": "featureCounts is a highly efficient general-purpose read summarization program that counts mapped reads for genomic features such as genes, exons, promoter, gene bodies, genomic bins and chromosomal locations. It can be used to count both RNA-seq and genomic DNA-seq reads.",
+      "documentation": "http://subread.sourceforge.net/",
+      "parameters": [
+        {
+          "param": "-a",
+          "type": "path",
+          "required": true,
+          "description": "Name of an annotation file. GTF/GFF format by default. See-F option for more format information. Inbuilt annotations(SAF format) is available in 'annotation' directory of the package. Gzipped file is also accepted."
+        },
+        {
+          "param": "-o",
+          "type": "text",
+          "default": "counts.txt",
+          "description": "Name of output file including read counts. A separate file including summary statistics of counting results is also included in the output ('<string>.summary'). Both files are in tab delimited format."
+        },
+        {
+          "param": "-T",
+          "type": "integer",
+          "default": 1,
+          "description": "Number of the threads."
+        },
+        {
+          "param": "-t",
+          "type": "text",
+          "default": "exon",
+          "description": "Specify feature type(s) in a GTF annotation. If multiple types are provided, they should be separated by ',' with no space in between. 'exon' by default. Rows in the annotation with a matched feature will be extracted and used for read mapping."
+        },
+        {
+          "param": "-g",
+          "type": "text",
+          "default": "gene_id",
+          "description": "Specify attribute type in GTF annotation. 'gene_id' by default. Meta-features used for read counting will be extracted from annotation using the provided value."
+        },
+        {
+          "param": "-p",
+          "type": "boolean",
+          "description": "If specified, libraries are assumed to contain paired-end reads. For any library that contains paired-end reads, the 'countReadPairs' parameter controls if read pairs or reads should be counted."
+        }
+      ]
+    }
+  ]
+}

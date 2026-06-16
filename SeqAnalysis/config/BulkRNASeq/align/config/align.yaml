@@ -1,0 +1,74 @@
+# 设置同时处理的样本数量，示例值为4
+parallel_samples: 4
+trimmomatic:
+  threads: 8
+  clip_params: "2:30:10"
+  quality:
+    leading: 3
+    trailing: 3
+    window_size: 4
+    window_quality: 20
+  min_length: 36
+  platforms:
+    0: #Novaseq-PE150
+      adapters: /home/liyinong/miniconda3/envs/dbms/share/trimmomatic/adapters/TruSeq3-PE-2.fa
+    1: #Noveseq Xplus-PE150 Xplus-
+      adapters: /home/liyinong/miniconda3/envs/dbms/share/trimmomatic/adapters/TruSeq3-PE-2.fa
+    2: #Novaseq-PE250
+      adapters: /home/liyinong/miniconda3/envs/dbms/share/trimmomatic/adapters/TruSeq3-PE-2.fa
+    3: #Novaseq-SE50
+      adapters: /home/liyinong/miniconda3/envs/dbms/share/trimmomatic/adapters/TruSeq3-SE.fa
+    8: #NextSeq 500/550/1000
+      adapters: /home/liyinong/miniconda3/envs/dbms/share/trimmomatic/adapters/NexteraPE-PE.fa
+    default:
+      adapters: /home/liyinong/miniconda3/envs/dbms/share/trimmomatic/adapters/TruSeq3-PE-2.fa
+
+star:
+  genomes:
+    Human:
+      index: /home/liyinong/dbms/references/Homo_sapiens/gencode/GRCh39
+      #/home/liyinong/dbms/references/Homo_sapiens/gencode/GRCh38
+      #/home/liyinong/dbms/references/Homo_sapiens/gencode/GRCh38
+      #/home/liyinong/dbms/references/Homo_sapiens/Ensembl/GRCh38
+      gtf: /home/liyinong/dbms/references/Homo_sapiens/gencode/gencode.v49.primary_assembly.annotation.gtf
+      #/home/liyinong/dbms/references/Homo_sapiens/gencode/gencode.v48.chr_patch_hapl_scaff.basic.annotation.gtf
+      #/home/liyinong/dbms/references/Homo_sapiens/Ensembl/Homo_sapiens.GRCh38.113.gtf
+      #/home/liyinong/dbms/references/Homo_sapiens/gencode/gencode.v48.annotation.gtf
+    mus:
+      index: /home/liyinong/dbms/references/mouse/gencode/GRCm39Primary
+      #/home/Data/refdata/STAR_GRCm38
+      #/home/liyinong/dbms/references/mouse/gencode/GRCm39
+      #/home/liyinong/dbms/references/mouse/Ensembl/GRCm39
+      #/home/liyinong/dbms/references/mouse/gencode/GRCm39
+      gtf: /home/liyinong/dbms/references/mouse/gencode/gencode.vM38.primary_assembly.annotation.gtf
+      #/home/liyinong/dbms/references/mouse/gencode/gencode.vM37.chr_patch_hapl_scaff.basic.annotation.gtf
+      #/home/liyinong/dbms/references/mouse/Ensembl/Mus_musculus.GRCm39.112.gtf
+      #/home/liyinong/dbms/references/mouse/gencode/gencode.vM37.annotation.gtf
+    default:
+      index: /home/liyinong/dbms/references/mouse/Ensembl/GRCh39
+      gtf: /home/liyinong/dbms/references/mouse/Ensembl/Mus_musculus.GRCm39.112.gtf
+  threads: 12
+  bam_compression: 6
+
+featurecounts:
+  genomes:
+    Human:
+      annotation: /home/liyinong/dbms/references/Homo_sapiens/gencode/gencode.v49.primary_assembly.annotation.gtf
+      #/home/liyinong/dbms/references/Homo_sapiens/gencode/gencode.v48.chr_patch_hapl_scaff.basic.annotation.gtf
+      #/home/liyinong/dbms/references/Homo_sapiens/Ensembl/Homo_sapiens.GRCh38.113.gtf
+      #/home/liyinong/dbms/references/Homo_sapiens/gencode/gencode.v48.annotation.gtf
+    mus:
+      annotation: /home/liyinong/dbms/references/mouse/gencode/gencode.vM38.primary_assembly.annotation.gtf
+      #/home/Data/refdata/GRCm38/genes.gtf
+      #/home/liyinong/dbms/references/mouse/gencode/gencode.vM37.chr_patch_hapl_scaff.basic.annotation.gtf
+      #/home/liyinong/dbms/references/mouse/Ensembl/Mus_musculus.GRCm39.112.gtf
+      #/home/liyinong/dbms/references/mouse/gencode/gencode.vM37.annotation.gtf
+    default:
+      annotation: /home/liyinong/dbms/references/mouse/Ensembl/Mus_musculus.GRCm39.112.gtf
+  threads: 8
+  feature_type: exon
+  gene_id: gene_id
+  attributes: [Length, gene_name, gene_type]
+  extraAttributes: [gene_name, gene_type]
+  #[gene_name, gene_biotype]  若使用Ensembl版本的gtf文件
+  strandedness: 1

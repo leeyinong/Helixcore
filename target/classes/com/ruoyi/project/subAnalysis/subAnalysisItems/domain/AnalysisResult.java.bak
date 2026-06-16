@@ -1,0 +1,14 @@
+package com.ruoyi.project.subAnalysis.subAnalysisItems.domain;
+
+import java.util.Map;
+
+public class AnalysisResult {
+    private AnalysisMetadata metadata;
+    private Map<Long, String> results;
+
+    // Getter/Setter
+    public AnalysisMetadata getMetadata() { return metadata; }
+    public void setMetadata(AnalysisMetadata metadata) { this.metadata = metadata; }
+    public Map<Long, String> getResults() { return results; }
+    public void setResults(Map<Long, String> results) { this.results = results; }
+}

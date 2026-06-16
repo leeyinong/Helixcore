@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('修改分析项目样本信息')" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-anaSample-edit" th:object="${sampleAnaRelation}">
+            <input name="sampleAnaNo" th:field="*{sampleAnaNo}" type="hidden">
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">数据分析No：</label>
+                    <div class="col-sm-8">
+                        <input name="analysisNo" th:field="*{analysisNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本No：</label>
+                    <div class="col-sm-8">
+                        <input name="sampleNo" th:field="*{sampleNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本状态：</label>
+                    <div class="col-sm-8">
+                        <input name="status" th:field="*{status}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本重新编组：</label>
+                    <div class="col-sm-8">
+                        <input name="downGroup" th:field="*{downGroup}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用1：</label>
+                    <div class="col-sm-8">
+                        <input name="back1" th:field="*{back1}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用2：</label>
+                    <div class="col-sm-8">
+                        <input name="back2" th:field="*{back2}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用3：</label>
+                    <div class="col-sm-8">
+                        <input name="back3" th:field="*{back3}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用4：</label>
+                    <div class="col-sm-8">
+                        <input name="back4" th:field="*{back4}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var prefix = ctx + "view/anaSample";
+        $("#form-anaSample-edit").validate({
+            focusCleanup: true
+        });
+
+        function submitHandler() {
+            if ($.validate.form()) {
+                $.operate.save(prefix + "/edit", $('#form-anaSample-edit').serialize());
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.system.pipelines.mapper.DaPipelinesMapper">
+    
+    <resultMap type="DaPipelines" id="DaPipelinesResult">
+        <result property="typeNo"    column="typeNo"    />
+        <result property="typeName"    column="typeName"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+        <result property="back3"    column="back3"    />
+        <result property="back4"    column="back4"    />
+        <result property="back5"    column="back5"    />
+    </resultMap>
+
+    <sql id="selectDaPipelinesVo">
+        select typeNo, typeName, back1, back2, back3, back4, back5 from da_pipelines
+    </sql>
+
+    <select id="selectDaPipelinesList" parameterType="DaPipelines" resultMap="DaPipelinesResult">
+        <include refid="selectDaPipelinesVo"/>
+        <where>  
+            <if test="typeName != null  and typeName != ''"> and typeName like concat('%', #{typeName}, '%')</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+            <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if>
+            <if test="back3 != null  and back3 != ''"> and back3 = #{back3}</if>
+            <if test="back4 != null  and back4 != ''"> and back4 = #{back4}</if>
+            <if test="back5 != null "> and back5 = #{back5}</if>
+        </where>
+    </select>
+    
+    <select id="selectDaPipelinesByTypeNo" parameterType="Long" resultMap="DaPipelinesResult">
+        <include refid="selectDaPipelinesVo"/>
+        where typeNo = #{typeNo}
+    </select>
+
+    <insert id="insertDaPipelines" parameterType="DaPipelines" useGeneratedKeys="true" keyProperty="typeNo">
+        insert into da_pipelines
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="typeName != null">typeName,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+            <if test="back3 != null">back3,</if>
+            <if test="back4 != null">back4,</if>
+            <if test="back5 != null">back5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="typeName != null">#{typeName},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+            <if test="back3 != null">#{back3},</if>
+            <if test="back4 != null">#{back4},</if>
+            <if test="back5 != null">#{back5},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDaPipelines" parameterType="DaPipelines">
+        update da_pipelines
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="typeName != null">typeName = #{typeName},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+	        <if test="back3 != null">
+	            back3 = #{back3},
+	        </if>
+	        <if test="back3 == null">
+	            back3 = NULL,
+	        </if>
+            <if test="back4 != null">back4 = #{back4},</if>
+            <if test="back5 != null">back5 = #{back5},</if>
+        </trim>
+        where typeNo = #{typeNo}
+    </update>
+
+    <delete id="deleteDaPipelinesByTypeNo" parameterType="Long">
+        delete from da_pipelines where typeNo = #{typeNo}
+    </delete>
+
+    <delete id="deleteDaPipelinesByTypeNos" parameterType="String">
+        delete from da_pipelines where typeNo in 
+        <foreach item="typeNo" collection="array" open="(" separator="," close=")">
+            #{typeNo}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('已选样本')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+     	<div id="sequencingNoValue" th:text="${sequencingNo}" style="display: none;">Sequencing No</div>
+     	<div id="sequencingType" th:text="${sequencingType}" style="display: none;">sequencingType</div>
+        <div class="row">
+<!--             <div class="btn-group-sm" id="toolbar" role="group"> -->
+<!--                 <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="view:sample:add"> -->
+<!--                     <i class="fa fa-plus"></i> 添加 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="view:sample:edit"> -->
+<!--                     <i class="fa fa-edit"></i> 修改 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="view:sample:remove"> -->
+<!--                     <i class="fa fa-remove"></i> 删除 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="view:sample:export"> -->
+<!--                     <i class="fa fa-download"></i> 导出 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-success" onclick="sampleSelect()"> -->
+<!--                     <i class="fa fa-plus"></i> 添加样本 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-danger multiple disabled" onclick="removeSamples()"> -->
+<!--                     <i class="fa fa-remove"></i> 移除出测序实验 -->
+<!--                 </a> -->
+<!--             </div> -->
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table-view2"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('view:sample:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('view:sample:remove')}]];
+        var prefix = ctx + "view/sample";
+        var prefixUpload = ctx + "upload/uploadFiles";
+        /* 全局变量，存储上传状态 */
+        var uploadStatus = {};
+        var isUploading = false; // 用于跟踪上传状态的全局变量
+    	var backDatas = [[${@dict.getType('experiment_type')}]];
+    	var SOPDatas = [[${@dict.getType('experiment_sop')}]];
+    	var sequencingType = $("#sequencingType").text().trim();
+        $(function() {
+            var options = {
+            	id: "bootstrap-table-view2",
+                showSearch: false,
+                showRefresh: false,
+//              showToggle: false,
+//              showColumns: false,            		
+//                 data:[[${list2}]],
+				method: 'GET', // 强制使用 GET 请求
+				url: prefix + "/ajaxList2", // 动态数据接口
+			    queryParams: function(params) { 
+			        return $.extend({}, params, {
+	                    pageSize: params.limit,
+	                    pageNum: (params.offset / params.limit) + 1,
+			        	sequencingNo: $("#sequencingNoValue").text().trim()  
+			        });
+			    }, 
+                uniqueId: 'sampleNo', 
+                modalName: "项目实验样本信息",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'projectNo',
+                    title: '项目id',
+                    visible: false
+                },
+                {
+                    field: 'projectName',
+                    title: '项目名称'
+                },
+                {
+                    field: 'contactName',
+                    title: '负责人'
+                },
+                {
+                    field: 'startDate',
+                    title: '开始时间',
+                    visible: false
+                },
+                {
+                    field: 'endDate',
+                    title: '结束时间',
+                    visible: false
+                },
+                {
+                    field: 'userId',
+                    title: '用户ID',
+                    visible: false
+                },
+                {
+                    field: 'deptId',
+                    title: '部门ID',
+                    visible: false
+                },
+                {
+                    field: 'experimentNo',
+                    title: '实验No',
+                    visible: false
+                },
+                {
+                    field: 'experimentName',
+                    title: '实验名称'
+                },
+                {
+                    field: 'experimentDate',
+                    title: '实验时间'
+                },
+                {
+                    field: 'sop',
+                    title: 'SOP',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(SOPDatas, value);
+                    }
+                },
+                {
+                    field: 'back',
+                    title: '实验类型',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(backDatas, value);
+                     }
+                },
+                {
+                    field: 'sampleNo',
+                    title: 'sampleNo',
+                    visible: false
+                },
+                {
+                    field: 'sampleName',
+                    title: '样本名称'
+                },
+                {
+                    field: 'R1RawName',
+                    title: 'R1原始名'
+                },
+                {
+                    field: 'R1SystemName',
+                    title: 'R1系统名'
+                },
+                {
+                    field: 'R2RawName',
+                    title: 'R2原始名'
+                },
+                {
+                    field: 'R2SystemName',
+                    title: 'R2系统名'
+                },
+                {
+                    field: 'sampleGroup',
+                    title: '实验分组',
+                    visible: false
+                },
+                {
+                    field: 'sampleGenus',
+                    title: '样本种属',
+                    visible: false
+                },
+                {
+                    field: 'sampleType',
+                    title: '样本类型',
+                    visible: false
+                },
+                {
+                    field: 'sampleNum',
+                    title: '样本量',
+                    visible: false
+                },
+                {
+                    field: 'filename',
+                    title: 'R1原始文件名',
+                    visible: false
+                },
+                {
+                    field: 'remark',
+                    title: '备注',
+                    visible: false
+                },
+                {
+                    field: 'fileLocation',
+                    title: 'R1保存文件名',
+                    visible: false
+                },
+                {
+                    field: 'sampleFullname',
+                    title: 'R2原始文件名',
+                    visible: false
+                },
+                {
+                    field: 'oldSampleName',
+                    title: 'R2保存文件名',
+                    visible: false
+                },
+                {
+                    field: 'sequencingNo',
+                    title: '测序No',
+                    visible: false
+                },
+                {
+                    field: 'i7INDEXNO',
+                    title: 'i7 INDEX NO',
+                    visible: false
+                },
+                {
+                    field: 'i7INDEXSequences',
+                    title: 'i7 INDEX Sequences',
+                    visible: false
+                },
+                {
+                    field: 'i5INDEXNO',
+                    title: 'i5 INDEX NO',
+                    visible: false
+                },
+                {
+                    field: 'i5INDEXSequences',
+                    title: 'i5 INDEX Sequences',
+                    visible: false
+                },
+                {
+                    field: 'orderNum',
+                    title: 'orderNum',
+                    visible: false
+                },
+                {
+                    title: 'R1操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        var currentUserId = [[${@permission.getPrincipalProperty('userId')}]];
+                        var showUpload = (row.userId == currentUserId || currentUserId ==1);
+                        if (showUpload) {
+                        actions.push('<a class="btn btn-primary btn-xs" onclick="uploadFile1(' + row.sampleNo + ',' + row.sequencingNo + ')"><i class="fa fa-upload"></i> R1 上传  </a>  ');
+//                      actions.push('<button class="btn btn-warning btn-xs pause-resume-btn" data-sample-no="' + row.sampleNo + '" style="display: none;">暂停/继续</button>');
+						actions.push('<div id="progressBar_R1_' + row.sampleNo + '" class="progress" style="display: none; margin-top: 5px;">' +
+						'<div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>' +
+						'</div>');
+						actions.push('<a class="btn btn-danger btn-xs" onclick="deleteR1(' + row.sampleNo + ',' + row.sequencingNo + ')"><i class="fa fa-remove"></i>删除 R1文件  </a>  ');
+                        }
+                        return actions.join('');
+                    }
+                },
+                {
+                    title: 'R2操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        var currentUserId = [[${@permission.getPrincipalProperty('userId')}]];
+                        var showUpload = (row.userId == currentUserId || currentUserId ==1);
+                        var isHaveR2 = sequencingType === 'PAIRED';
+                        if (showUpload && isHaveR2) {
+                        actions.push('<a class="btn btn-primary btn-xs" onclick="uploadFile2(' + row.sampleNo + ',' + row.sequencingNo  + ')"><i class="fa fa-upload"></i> R2 上传  </a> ');
+						actions.push('<div id="progressBar_R2_' + row.sampleNo + '" class="progress" style="display: none; margin-top: 5px;">' +
+						'<div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>' +
+						'</div>');
+						actions.push('<a class="btn btn-danger btn-xs" onclick="deleteR2(' + row.sampleNo + ',' + row.sequencingNo + ')"><i class="fa fa-remove"></i>删除 R2文件  </a>  ');
+                        }
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+        
+        
+		window.addEventListener('storage', function(event) {
+		    if (event.key === 'dataUpdated2' && event.newValue === 'true') {
+		        // 刷新表格
+		        $('#bootstrap-table-view2').bootstrapTable('refresh');
+		        // 清除标志
+		        localStorage.removeItem('dataUpdated2');
+		    }
+		});
+        
+		/*样本选择*/
+		function sampleSelect() {
+            var sequencingNoElement = document.getElementById('sequencingNoValue');
+            var sequencingNo = sequencingNoElement.textContent || sequencingNoElement.innerText;
+		    var url = prefix + '/list1?sequencingNo='+sequencingNo;
+// 		    window.location.href = url;
+		    $.modal.open("样本选择", url,1190,745);
+		}
+		
+        function removeSamples(){
+        	table.set();
+            var sequencingNoElement = document.getElementById('sequencingNoValue');
+            var sequencingNo = sequencingNoElement.textContent || sequencingNoElement.innerText;
+        	var rows = $.common.isEmpty(table.options.uniqueId) ? $.table.selectFirstColumns() : $.table.selectColumns(table.options.uniqueId);
+        	if (rows.length == 0) {
+        		$.modal.alertWarning("请至少选择一条记录");
+        		return;
+        	}
+        	$.modal.confirm("确认要移除选中的" + rows.length + "条数据出测序实验?", function() {
+        		var url = prefix + "/removeSamples";
+        		var data = { "sampleNos": rows.join(),
+        				"sequencingNo": sequencingNo};
+        		$.operate.submit(url, "post", "json", data);
+        	});
+        }
+        
+        function uploadFile1(sampleNo,sequencingNo) {
+            // 使用layer.prompt弹出输入框让用户输入MD5码
+            layer.prompt({title: '请输入文件的MD5码', formType: 0}, function(md5Code, index){
+                // 用户点击确定后，关闭弹窗
+                layer.close(index);
+                // 调用实际的文件上传逻辑，并将MD5码作为参数传递
+                uploadSeqencesFile1(sampleNo, sequencingNo, md5Code);
+            });
+        }
+        
+        function uploadSeqencesFile1(sampleNo, sequencingNo, md5Code) {
+            // 创建一个input[type=file]元素
+            var fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.style.display = 'none';  // 隐藏input元素
+            document.body.appendChild(fileInput); // 将input添加到body中
+
+            // 绑定文件选择事件
+            fileInput.addEventListener('change', function(event) {
+//             	startUpload();
+                var file = event.target.files[0];
+                var formData = new FormData();
+                var originalFilename = file.name;
+                formData.append('file', file);
+                formData.append('sampleNo', sampleNo);
+                formData.append('sequencingNo', sequencingNo);
+                formData.append('fileType', '_R1');
+                formData.append('md5Code', md5Code);
+                formData.append('originalFilename', originalFilename);
+                // 显示进度条
+//                 var progressBarId = getProgressBarIdForRead2(sampleNo);
+//                 var progressBar = document.getElementById(progressBarId);
+			    var progressBarId = 'progressBar_R1_' + sampleNo;
+			    var progressBar = document.getElementById(progressBarId);
+			    progressBar.style.display = 'block';
+                if (!progressBar) {
+                    progressBar = document.createElement('div');
+                    progressBar.id = progressBarId;
+                    document.body.appendChild(progressBar);
+                }
+                progressBar.style.display = 'block';
+                
+                if (uploadStatus[sampleNo] === 'paused') {
+                    // 如果当前状态为暂停，则不执行上传逻辑
+                    return;
+                }
+
+                // 实现分片上传逻辑
+                var chunkSize = 10 * 1024 * 1024; // 10MB per chunk
+                var chunks = Math.ceil(file.size / chunkSize);
+                var currentChunk = 0;
+
+                var uploadChunk = function(chunkIndex) {
+                    // 确保formData在每次上传前都是新的
+                    var formData = new FormData();
+                    // 读取并添加文件名到formData
+                    formData.append('file', file);
+                    formData.append('sampleNo', sampleNo);
+                    formData.append('sequencingNo', sequencingNo);
+                    formData.append('md5Code', md5Code);
+                    formData.append('fileType', '_R1');
+                    formData.append('chunkIndex', chunkIndex);
+                    formData.append('totalChunks', chunks);
+                    formData.append('originalFilename', originalFilename);
+
+                    // 打印formData中的每个参数
+//                     for (var pair of formData.entries()) {
+//                         console.log(pair[0] + ": " + pair[1]);
+//                     }
+
+                    var chunk = file.slice(currentChunk * chunkSize, (currentChunk + 1) * chunkSize);
+                    var chunkName = 'chunk_Reads1_' + currentChunk;
+                    formData.set('file', chunk, chunkName);
+                    formData.append('chunkIndex', currentChunk);
+                    formData.append('totalChunks', chunks);
+                    fetch(prefixUpload + '/upload', {
+                        method: 'POST',
+                        body: formData,
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.status === 'continue_upload') {
+                        	currentChunk++;
+                            var progress = ((currentChunk / chunks) * 100).toFixed(2);
+                            progressBar.style.width = progress + '%'; // 更新进度条宽度
+                            progressBar.textContent = progress + '%'; // 更新进度条文本内容
+                            uploadChunk(currentChunk); // 递归调用上传下一分数
+                        } else if (data.status === 'upload_complete') {
+                            // 所有分片上传完毕
+//                             endUpload();
+                            alert('文件上传成功');
+                         // 所有分片上传完毕，确保进度条达到100%
+//                          	$('#bootstrap-table-view2').bootstrapTable('refresh');
+                            progressBar.textContent = '100%'; // 确保文本内容显示100%
+                            progressBar.style.color = 'white'; // 设置字体颜色为白色
+                            progressBar.style.backgroundColor = 'green'; // 成功的指示颜色
+                        } else {
+                            // 处理其他状态或显示错误信息
+                            alert('文件上传失败或MD5校验失败: ' + data.message);
+                            // 更新UI以反映错误状态...
+                            progressBar.style.backgroundColor = 'red'; // 错误的颜色指示
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Upload error:', error);
+                        alert('文件上传出错: ' + error.message);
+                    });
+                };
+
+                uploadChunk(currentChunk); // 开始上传第一分数
+            });
+
+            fileInput.click(); // 触发文件选择
+        }
+        
+        
+        function uploadFile2(sampleNo,sequencingNo) {
+            // 使用layer.prompt弹出输入框让用户输入MD5码
+            layer.prompt({title: '请输入文件的MD5码', formType: 0}, function(md5Code, index){
+                // 用户点击确定后，关闭弹窗
+                layer.close(index);
+                // 调用实际的文件上传逻辑，并将MD5码作为参数传递
+                uploadSeqencesFile2(sampleNo, sequencingNo, md5Code);
+            });
+        }
+        
+        
+        function uploadSeqencesFile2(sampleNo,sequencingNo, md5Code) {
+            // 创建一个input[type=file]元素
+            var fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.style.display = 'none';  // 隐藏input元素
+            document.body.appendChild(fileInput); // 将input添加到body中
+
+            // 绑定文件选择事件
+            fileInput.addEventListener('change', function(event) {
+//             	startUpload();
+                var file = event.target.files[0];
+                var formData = new FormData();
+                var originalFilename = file.name;
+                formData.append('file', file);
+                formData.append('sampleNo', sampleNo);
+                formData.append('sequencingNo', sequencingNo);
+                formData.append('md5Code', md5Code);
+                formData.append('fileType', '_R2');
+                formData.append('originalFilename', originalFilename);
+                // 显示进度条
+//                 var progressBarId = getProgressBarIdForRead2(sampleNo);
+//                 var progressBar = document.getElementById(progressBarId);
+			    var progressBarId = 'progressBar_R2_' + sampleNo;
+			    var progressBar = document.getElementById(progressBarId);
+			    progressBar.style.display = 'block';
+                if (!progressBar) {
+                    progressBar = document.createElement('div');
+                    progressBar.id = progressBarId;
+                    document.body.appendChild(progressBar);
+                }
+                progressBar.style.display = 'block';
+                
+                if (uploadStatus[sampleNo] === 'paused') {
+                    // 如果当前状态为暂停，则不执行上传逻辑
+                    return;
+                }
+
+                // 实现分片上传逻辑
+                var chunkSize = 10 * 1024 * 1024; // 10MB per chunk
+                var chunks = Math.ceil(file.size / chunkSize);
+                var currentChunk = 0;
+
+                var uploadChunk = function(chunkIndex) {
+                    // 确保formData在每次上传前都是新的
+                    var formData = new FormData();
+                    // 读取并添加文件名到formData
+                    formData.append('file', file);
+                    formData.append('sampleNo', sampleNo);
+                    formData.append('sequencingNo', sequencingNo);
+                    formData.append('md5Code', md5Code);
+                    formData.append('fileType', '_R2');
+                    formData.append('chunkIndex', chunkIndex);
+                    formData.append('totalChunks', chunks);
+                    formData.append('originalFilename', originalFilename);
+
+                    // 打印formData中的每个参数
+//                     for (var pair of formData.entries()) {
+//                         console.log(pair[0] + ": " + pair[1]);
+//                     }
+
+                    var chunk = file.slice(currentChunk * chunkSize, (currentChunk + 1) * chunkSize);
+                    var chunkName = 'chunk_Reads1_' + currentChunk;
+                    formData.set('file', chunk, chunkName);
+                    formData.append('chunkIndex', currentChunk);
+                    formData.append('totalChunks', chunks);
+                    fetch(prefixUpload + '/upload', {
+                        method: 'POST',
+                        body: formData,
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.status === 'continue_upload') {
+                        	currentChunk++;
+                            var progress = ((currentChunk / chunks) * 100).toFixed(2);
+                            progressBar.style.width = progress + '%'; // 更新进度条宽度
+                            progressBar.textContent = progress + '%'; // 更新进度条文本内容
+                            uploadChunk(currentChunk); // 递归调用上传下一分数
+                        } else if (data.status === 'upload_complete') {
+                            // 所有分片上传完毕
+//                             endUpload();
+                            alert('文件上传成功');
+                         // 所有分片上传完毕，确保进度条达到100%
+//                             $('#bootstrap-table-view2').bootstrapTable('refresh');
+                            progressBar.textContent = '100%'; // 确保文本内容显示100%
+                            progressBar.style.color = 'white'; // 设置字体颜色为白色
+                            progressBar.style.backgroundColor = 'green'; // 成功的指示颜色
+                        } else {
+                            // 处理其他状态或显示错误信息
+                            alert('文件上传失败或MD5校验失败: ' + data.message);
+                            // 更新UI以反映错误状态...
+                            progressBar.style.backgroundColor = 'red'; // 错误的颜色指示
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Upload error:', error);
+                        alert('文件上传出错: ' + error.message);
+                    });
+                };
+
+                uploadChunk(currentChunk); // 开始上传第一分数
+            });
+
+            fileInput.click(); // 触发文件选择
+        }
+// 删除R1文件        
+        function deleteR1(sampleNo,sequencingNo) {
+            fetch(prefixUpload + `/deleteR1/${sampleNo}/${sequencingNo}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('删除成功');
+                    $('#bootstrap-table-view2').bootstrapTable('refresh');
+                } else {
+                    // 如果后端返回的响应状态码不为2xx，则抛出错误
+                    throw new Error('Failed to update status.');
+                }
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                alert('删除失败');
+            });
+        }
+        
+// 删除R2文件            
+        function deleteR2(sampleNo,sequencingNo) {
+            fetch(prefixUpload + `/deleteR2/${sampleNo}/${sequencingNo}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('删除成功');
+                    $('#bootstrap-table-view2').bootstrapTable('refresh');
+                } else {
+                    // 如果后端返回的响应状态码不为2xx，则抛出错误
+                    throw new Error('Failed to update status.');
+                }
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                alert('删除失败');
+            });
+        }
+//      // 为 R1 上传构造唯一的进度条 ID
+//         function getProgressBarIdForRead1(sampleNo) {
+//             return 'progressBar_Reads1_' + sampleNo;
+//         }
+
+//         // 为 R2 上传构造唯一的进度条 ID
+//         function getProgressBarIdForRead2(sampleNo) {
+//             return 'progressBar_Reads2_' + sampleNo;
+//         }
+        
+//         document.addEventListener('DOMContentLoaded', function() {
+//             // 获取表格元素
+//             var $table = $('#bootstrap-table');
+
+//             // 绑定上传按钮事件
+//             $table.on('click', '.upload-btn', function() {
+//                 var sampleNo = $(this).data('sample-no');
+//                 // 调用上传文件的函数
+//                 uploadSeqencesFile(sampleNo);
+//                 // 显示进度条
+//                 $('#progressBar_' + sampleNo).show();
+//             });
+
+//             // 绑定暂停/继续按钮事件
+//             $table.on('click', '.pause-resume-btn', function() {
+//                 var sampleNo = $(this).data('sample-no');
+//                 // 根据当前状态切换按钮和上传状态
+//                 var $btn = $(this);
+//                 var isPaused = $btn.hasClass('paused');
+//                 if (isPaused) {
+//                     // 继续上传
+//                     $btn.removeClass('paused').text('暂停');
+//                     // 调用继续上传的逻辑
+//                     continueUpload(sampleNo);
+//                 } else {
+//                     // 暂停上传
+//                     $btn.addClass('paused').text('继续');
+//                     // 调用暂停上传的逻辑
+//                     pauseUpload(sampleNo);
+//                 }
+//             });
+//         });
+        
+// 	        function startUpload() {
+// 	            // 假设这是开始上传的函数
+// 	            isUploading = true; // 标记开始上传
+// 	            // 绑定 onbeforeunload 事件处理器
+// 	            window.onbeforeunload = function(event) {
+// 	                return "您正在上传文件，请完成上传后再离开。";
+// 	            };
+// 	        }
+	
+// 	        function endUpload() {
+// 	            // 假设这是结束上传的函数
+// 	            isUploading = false; // 标记上传结束
+// 	            // 移除 onbeforeunload 事件处理器
+// 	            window.onbeforeunload = null;
+// 	        }
+
+        
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.project.projectRole.mapper.ProjectRoleMapper">
+    
+    <resultMap type="ProjectRole" id="ProjectRoleResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="projectId"    column="project_id"    />
+    </resultMap>
+
+    <sql id="selectProjectRoleVo">
+        select id, user_id, project_id from project_role
+    </sql>
+
+    <select id="selectProjectRoleList" parameterType="ProjectRole" resultMap="ProjectRoleResult">
+        <include refid="selectProjectRoleVo"/>
+        <where>  
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="projectId != null "> and project_id = #{projectId}</if>
+        </where>
+    </select>
+    
+    <select id="selectProjectRoleById" parameterType="Long" resultMap="ProjectRoleResult">
+        <include refid="selectProjectRoleVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertProjectRole" parameterType="ProjectRole" useGeneratedKeys="true" keyProperty="id">
+        insert into project_role
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="projectId != null">project_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="projectId != null">#{projectId},</if>
+         </trim>
+    </insert>
+    
+	<insert id="batchProjectHaveRoleRelation">
+		insert into project_role(user_id, project_id) values
+		<foreach item="item" index="index" collection="list" separator=",">
+			(#{item.userId},#{item.projectId})
+		</foreach>
+	</insert>
+
+    <update id="updateProjectRole" parameterType="ProjectRole">
+        update project_role
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="projectId != null">project_id = #{projectId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteProjectRoleById" parameterType="Long">
+        delete from project_role where id = #{id}
+    </delete>
+
+    <delete id="deleteProjectRoleByIds" parameterType="String">
+        delete from project_role where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteHaveRoleUser" parameterType="Long">
+        delete from project_role where project_id = #{projectNo}
+    </delete>
+
+</mapper>

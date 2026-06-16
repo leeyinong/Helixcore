@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.sample.sampleItems.mapper.SampleItemsMapper">
+    
+    <resultMap type="SampleItems" id="SampleItemsResult">
+        <result property="sampleNo"    column="sampleNo"    />
+        <result property="projectNo"    column="projectNo"    />
+        <result property="experimentNo"    column="experimentNo"    />
+        <result property="sampleDescription"    column="sampleDescription"    />
+        <result property="sampleGroup"    column="sampleGroup"    />
+        <result property="sampleGenus"    column="sampleGenus"    />
+        <result property="i7INDEXNO"    column="i7INDEXNO"    />
+        <result property="i7INDEXSequences"    column="i7INDEXSequences"    />
+        <result property="i5INDEXNO"    column="i5INDEXNO"    />
+        <result property="i5INDEXSequences"    column="i5INDEXSequences"    />
+        <result property="experimentType"    column="experimentType"    />
+        <result property="filename"    column="filename"    />
+        <result property="fileLocation"    column="fileLocation"    />
+        <result property="userId"    column="user_id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="oldSampleName"    column="oldSampleName"    />
+        <result property="orderNum"    column="orderNum"    />
+        <result property="sampleName"    column="sampleName"    />
+        <result property="sampleFullname"    column="sampleFullname"    />
+        <result property="sampleType"    column="sampleType"    />
+        <result property="sampleNum"    column="sampleNum"    />
+        <result property="remark"    column="remark"    />
+        <result property="sequencingNo"    column="sequencingNo"    />
+        <result property="analysisNo"    column="analysisNo"    />
+    </resultMap>
+
+    <sql id="selectSampleItemsVo">
+        select sampleNo, projectNo, experimentNo, sampleDescription, sampleGroup, sampleGenus, i7INDEXNO, i7INDEXSequences, i5INDEXNO, i5INDEXSequences, experimentType, filename, fileLocation, user_id, dept_id, oldSampleName, orderNum, sampleName, sampleFullname, sampleType, sampleNum, remark, sequencingNo,analysisNo from sample_items
+    </sql>
+
+    <select id="selectSampleItemsList" parameterType="SampleItems" resultMap="SampleItemsResult">
+        <include refid="selectSampleItemsVo"/>
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="experimentNo != null "> and experimentNo = #{experimentNo}</if>
+            <if test="sampleDescription != null  and sampleDescription != ''"> and sampleDescription = #{sampleDescription}</if>
+            <if test="sampleGroup != null  and sampleGroup != ''"> and sampleGroup = #{sampleGroup}</if>
+            <if test="sampleGenus != null  and sampleGenus != ''"> and sampleGenus = #{sampleGenus}</if>
+            <if test="i7INDEXNO != null  and i7INDEXNO != ''"> and i7INDEXNO like concat('%', #{i7INDEXNO}, '%')</if>
+            <if test="i7INDEXSequences != null  and i7INDEXSequences != ''"> and i7INDEXSequences like concat('%', #{i7INDEXSequences}, '%')</if>
+            <if test="i5INDEXNO != null  and i5INDEXNO != ''"> and i5INDEXNO like concat('%', #{i5INDEXNO}, '%')</if>
+            <if test="i5INDEXSequences != null  and i5INDEXSequences != ''"> and i5INDEXSequences like concat('%', #{i5INDEXSequences}, '%')</if>
+            <if test="experimentType != null  and experimentType != ''"> and experimentType = #{experimentType}</if>
+            <if test="filename != null  and filename != ''"> and filename like concat('%', #{filename}, '%')</if>
+            <if test="fileLocation != null  and fileLocation != ''"> and fileLocation = #{fileLocation}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="oldSampleName != null  and oldSampleName != ''"> and oldSampleName like concat('%', #{oldSampleName}, '%')</if>
+            <if test="orderNum != null "> and orderNum = #{orderNum}</if>
+            <if test="sampleName != null  and sampleName != ''"> and sampleName like concat('%', #{sampleName}, '%')</if>
+            <if test="sampleFullname != null  and sampleFullname != ''"> and sampleFullname like concat('%', #{sampleFullname}, '%')</if>
+            <if test="sampleType != null  and sampleType != ''"> and sampleType = #{sampleType}</if>
+            <if test="sampleNum != null  and sampleNum != ''"> and sampleNum = #{sampleNum}</if>
+            <if test="sequencingNo != null "> and sequencingNo = #{sequencingNo}</if>
+            <if test="analysisNo != null "> and analysisNo = #{analysisNo}</if>
+        </where>
+    </select>
+    
+    <select id="selectSampleItemsBySampleNo" parameterType="Long" resultMap="SampleItemsResult">
+        <include refid="selectSampleItemsVo"/>
+        where sampleNo = #{sampleNo}
+    </select>
+
+    <insert id="insertSampleItems" parameterType="SampleItems" useGeneratedKeys="true" keyProperty="sampleNo">
+        insert into sample_items
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null">projectNo,</if>
+            <if test="experimentNo != null">experimentNo,</if>
+            <if test="sampleDescription != null">sampleDescription,</if>
+            <if test="sampleGroup != null">sampleGroup,</if>
+            <if test="sampleGenus != null">sampleGenus,</if>
+            <if test="i7INDEXNO != null">i7INDEXNO,</if>
+            <if test="i7INDEXSequences != null">i7INDEXSequences,</if>
+            <if test="i5INDEXNO != null">i5INDEXNO,</if>
+            <if test="i5INDEXSequences != null">i5INDEXSequences,</if>
+            <if test="experimentType != null">experimentType,</if>
+            <if test="filename != null">filename,</if>
+            <if test="fileLocation != null">fileLocation,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="oldSampleName != null">oldSampleName,</if>
+            <if test="orderNum != null">orderNum,</if>
+            <if test="sampleName != null">sampleName,</if>
+            <if test="sampleFullname != null">sampleFullname,</if>
+            <if test="sampleType != null">sampleType,</if>
+            <if test="sampleNum != null">sampleNum,</if>
+            <if test="remark != null">remark,</if>
+            <if test="sequencingNo != null">sequencingNo,</if>
+            <if test="analysisNo != null">analysisNo,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null">#{projectNo},</if>
+            <if test="experimentNo != null">#{experimentNo},</if>
+            <if test="sampleDescription != null">#{sampleDescription},</if>
+            <if test="sampleGroup != null">#{sampleGroup},</if>
+            <if test="sampleGenus != null">#{sampleGenus},</if>
+            <if test="i7INDEXNO != null">#{i7INDEXNO},</if>
+            <if test="i7INDEXSequences != null">#{i7INDEXSequences},</if>
+            <if test="i5INDEXNO != null">#{i5INDEXNO},</if>
+            <if test="i5INDEXSequences != null">#{i5INDEXSequences},</if>
+            <if test="experimentType != null">#{experimentType},</if>
+            <if test="filename != null">#{filename},</if>
+            <if test="fileLocation != null">#{fileLocation},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="oldSampleName != null">#{oldSampleName},</if>
+            <if test="orderNum != null">#{orderNum},</if>
+            <if test="sampleName != null">#{sampleName},</if>
+            <if test="sampleFullname != null">#{sampleFullname},</if>
+            <if test="sampleType != null">#{sampleType},</if>
+            <if test="sampleNum != null">#{sampleNum},</if>
+            <if test="remark != null">#{remark},</if>
+            <if test="sequencingNo != null">#{sequencingNo},</if>
+            <if test="analysisNo != null">#{analysisNo},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSampleItems" parameterType="SampleItems">
+        update sample_items
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectNo != null">projectNo = #{projectNo},</if>
+            <if test="experimentNo != null">experimentNo = #{experimentNo},</if>
+            <if test="sampleDescription != null">sampleDescription = #{sampleDescription},</if>
+            <if test="sampleGroup != null">sampleGroup = #{sampleGroup},</if>
+            <if test="sampleGenus != null">sampleGenus = #{sampleGenus},</if>
+            <if test="i7INDEXNO != null">i7INDEXNO = #{i7INDEXNO},</if>
+            <if test="i7INDEXSequences != null">i7INDEXSequences = #{i7INDEXSequences},</if>
+            <if test="i5INDEXNO != null">i5INDEXNO = #{i5INDEXNO},</if>
+            <if test="i5INDEXSequences != null">i5INDEXSequences = #{i5INDEXSequences},</if>
+            <if test="experimentType != null">experimentType = #{experimentType},</if>
+            <if test="filename != null">filename = #{filename},</if>
+            <if test="fileLocation != null">fileLocation = #{fileLocation},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="oldSampleName != null">oldSampleName = #{oldSampleName},</if>
+            <if test="orderNum != null">orderNum = #{orderNum},</if>
+            <if test="sampleName != null">sampleName = #{sampleName},</if>
+            <if test="sampleFullname != null">sampleFullname = #{sampleFullname},</if>
+            <if test="sampleType != null">sampleType = #{sampleType},</if>
+            <if test="sampleNum != null">sampleNum = #{sampleNum},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="sequencingNo != null">sequencingNo = #{sequencingNo},</if>
+            <if test="sequencingNo != null">analysisNo = #{analysisNo},</if>
+        </trim>
+        where sampleNo = #{sampleNo}
+    </update>
+
+    <delete id="deleteSampleItemsBySampleNo" parameterType="Long">
+        delete from sample_items where sampleNo = #{sampleNo}
+    </delete>
+   
+    <update id="updateSampleItemsExperimentNo" parameterType="SampleItems">
+          update sample_items
+          set orderNum = 1
+          where experimentNo = #{experimentNo}
+    </update>
+    
+    <update id="updateSampleItemsExperimentNo0" parameterType="SampleItems">
+          update sample_items
+          set orderNum = 0
+          where experimentNo = #{experimentNo}
+    </update>
+
+    <delete id="deleteSampleItemsBySampleNos" parameterType="String">
+        delete from sample_items where sampleNo in 
+        <foreach item="sampleNo" collection="array" open="(" separator="," close=")">
+            #{sampleNo}
+        </foreach>
+    </delete>
+    
+    <!-- 联合查询SQL 通过projectNo查询实验和样本联合表-->
+     <select id="selectExperSampleItemsByProjectNo" parameterType="Long" resultType="com.ruoyi.project.sample.sampleItems.domain.ExperSampleItems">
+     select
+     	e.experimentName,e.experimentDate,e.contributors,e.summary,e.SOP,e.back,
+     	s.sampleNo,s.projectNo,s.experimentNo,s.sampleDescription,s.sampleGroup,s.sampleGenus,
+     	s.i7INDEXNO,s.i7INDEXSequences,s.i5INDEXNO,s.i5INDEXSequences,s.experimentType,
+     	s.filename,s.fileLocation,s.oldSampleName,s.orderNum,s.sampleName,s.sampleFullname,
+     	s.sampleType,s.sampleNum,s.sequencingNo,s.analysisNo
+     from 
+     	experiment_items e
+     RIGHT JOIN sample_items s ON e.experimentNo = s.experimentNo
+     WHERE
+            e.projectNo = #{projectNo}
+     ORDER BY
+            e.experimentNo       
+     </select>
+     
+         <!-- 联合查询SQL 通过experimentNo查询实验和样本联合表-->
+     <select id="selectExperSampleItemsByExperimentNo" parameterType="Long" resultType="com.ruoyi.project.sample.sampleItems.domain.ExperSampleItems">
+     select
+     	e.experimentName,e.experimentDate,e.contributors,e.summary,e.SOP,e.back,
+     	s.sampleNo,s.projectNo,s.experimentNo,s.sampleDescription,s.sampleGroup,s.sampleGenus,
+     	s.i7INDEXNO,s.i7INDEXSequences,s.i5INDEXNO,s.i5INDEXSequences,s.experimentType,
+     	s.filename,s.fileLocation,s.oldSampleName,s.orderNum,s.sampleName,s.sampleFullname,
+     	s.sampleType,s.sampleNum,s.sequencingNo,s.analysisNo
+     from 
+     	experiment_items e
+     RIGHT JOIN sample_items s ON e.experimentNo = s.experimentNo
+     WHERE
+            e.experimentNo = #{experimentNo}
+     ORDER BY
+            e.experimentNo       
+     </select>
+     
+     <!-- 联合查询SQL 通过sequencingNo查询还未添加的样本信息-->
+     <select id="selectProExperSampleItemsBySequencingNo" parameterType="Long" resultType="com.ruoyi.project.sample.sampleItems.domain.ProExperSampleItems">
+		SELECT
+		    s.sampleNo,
+		    e.experimentNo,
+		    p.projectNo,
+		    p.contactName,
+			p.projectName,
+			e.experimentName,
+			e.back,
+			s.sampleDescription,
+			s.sampleGroup,
+			s.sampleGenus
+			
+		FROM
+		    sample_items s
+		LEFT JOIN
+		    sample_seq_relation ssr ON s.sampleNo = ssr.sampleNo AND ssr.sequencingNo = #{sequencingNo}
+		LEFT JOIN
+		    experiment_items e ON s.experimentNo = e.experimentNo
+		LEFT JOIN
+		    project_items p ON e.projectNo = p.projectNo
+		WHERE
+		    ssr.sampleNo IS NULL;    
+     </select>
+
+     
+</mapper>

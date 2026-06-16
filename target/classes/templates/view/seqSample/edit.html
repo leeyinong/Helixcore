@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('修改测序实验样本信息')" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-seqSample-edit" th:object="${sampleSeqRelation}">
+            <input name="sampleSeqNo" th:field="*{sampleSeqNo}" type="hidden">
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">测序实验No：</label>
+                    <div class="col-sm-8">
+                        <input name="sequencingNo" th:field="*{sequencingNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本No：</label>
+                    <div class="col-sm-8">
+                        <input name="sampleNo" th:field="*{sampleNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">R1系统保存名：</label>
+                    <div class="col-sm-8">
+                        <input name="R1SystemName" th:field="*{R1SystemName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">R1原始文件名：</label>
+                    <div class="col-sm-8">
+                        <input name="R1RawName" th:field="*{R1RawName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">R2系统保存名：</label>
+                    <div class="col-sm-8">
+                        <input name="R2SystemName" th:field="*{R2SystemName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">R2原始文件名：</label>
+                    <div class="col-sm-8">
+                        <input name="R2RawName" th:field="*{R2RawName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用1：</label>
+                    <div class="col-sm-8">
+                        <input name="back1" th:field="*{back1}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用2：</label>
+                    <div class="col-sm-8">
+                        <input name="back2" th:field="*{back2}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var prefix = ctx + "view/seqSample";
+        $("#form-seqSample-edit").validate({
+            focusCleanup: true
+        });
+
+        function submitHandler() {
+            if ($.validate.form()) {
+                $.operate.save(prefix + "/edit", $('#form-seqSample-edit').serialize());
+            }
+        }
+    </script>
+</body>
+</html>

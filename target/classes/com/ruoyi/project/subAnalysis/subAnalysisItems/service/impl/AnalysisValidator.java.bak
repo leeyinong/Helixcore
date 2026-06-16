@@ -1,0 +1,257 @@
+package com.ruoyi.project.subAnalysis.subAnalysisItems.service.impl;
+
+import org.apache.poi.ss.usermodel.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.project.analysis.analysisitems.domain.AnalysisItems;
+import com.ruoyi.project.analysis.analysisitems.mapper.AnalysisItemsMapper;
+import com.ruoyi.project.subAnalysis.subAnalysisItems.domain.*;
+import com.ruoyi.project.subAnalysis.subAnalysisItems.mapper.SubAnalysisItemsMapper;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@Service
+public class AnalysisValidator {
+
+    @Autowired
+    private SubAnalysisItemsMapper subAnalysisItemsMapper;
+    @Autowired
+    private AnalysisItemsMapper analysisItemsMapper;
+
+    @Value("classpath:static/json/data.json")
+    private Resource dataResource;
+    
+    public ValidationResult validate(String subAnalysisNo) throws IOException {
+        System.out.println("[INFO] 开始校验任务: " + subAnalysisNo);
+        // 1. 获取任务元数据
+        SubAnalysisItems subItem = subAnalysisItemsMapper.selectSubAnalysisItemsBySubAnalysisNo(Long.parseLong(subAnalysisNo));
+        AnalysisItems analysisItem = analysisItemsMapper.selectAnalysisItemsByAnalysisNo(subItem.getAnalysisNo());
+        System.out.println("[DEBUG] 分析项路径: " + analysisItem.getBack2());
+
+        // 2. 加载配置
+        DataConfig config = loadDataConfig();
+        System.out.println("[INFO] 加载配置文件成功");
+        
+        // 3. 获取当前步骤
+        Workflow currentWorkflow = findCurrentWorkflow(config, subItem.getBack1(), subItem.getBack2());
+//        int step = extractStepFromAbbreviation(currentWorkflow.getAbbreviation());
+        int currentWorkflowStep = extractStepFromAbbreviation(currentWorkflow.getAbbreviation());
+        System.out.println("[INFO] 当前流程步骤: " + String.format("%02d", currentWorkflowStep));
+
+        // 4. 执行Excel校验
+        return validateExcel(analysisItem.getBack2(), currentWorkflowStep);
+    }
+
+    private DataConfig loadDataConfig() throws IOException {
+        return new ObjectMapper().readValue(dataResource.getInputStream(), DataConfig.class);
+    }
+
+    private Workflow findCurrentWorkflow(DataConfig config, String dataTypeId, String workflowId) {
+        return config.getDataTypes().stream()
+            .filter(dt -> dt.getId().equals(dataTypeId))
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("未找到数据类型: " + dataTypeId))
+            .getWorkflows().stream()
+            .filter(wf -> wf.getId().equals(workflowId))
+            .findFirst()
+            .orElseThrow(() -> new RuntimeException("未找到工作流: " + workflowId));
+    }
+
+    private int extractStepFromAbbreviation(String abbreviation) {
+        Matcher matcher = Pattern.compile("\\d+$").matcher(abbreviation);
+        return matcher.find() ? Integer.parseInt(matcher.group()) : 0;
+    }
+
+//    private ValidationResult validateExcel(String excelPath, int requiredStep) throws IOException {
+//        List<InvalidSample> invalidSamples = new ArrayList<>();
+//        try (Workbook workbook = WorkbookFactory.create(new File(excelPath))) {
+//            Sheet sheet = workbook.getSheetAt(0);
+//            for (Row row : sheet) {
+//                if (row.getRowNum() == 0) continue; // 跳过标题行
+//                
+//                String status = getCellValue(row.getCell(0));
+//                String sampleId = getCellValue(row.getCell(1));
+//                
+//                if (!isStatusValid(status, requiredStep)) {
+//                    invalidSamples.add(new InvalidSample(sampleId, status, generateRequirement(requiredStep)));
+//                }
+//            }
+//        }
+//        return new ValidationResult(invalidSamples.isEmpty(), invalidSamples);
+//    }
+    private ValidationResult validateExcel(String excelPath, int currentStep) throws IOException {
+        System.out.println("[INFO] 开始校验Excel文件: " + excelPath);
+        List<InvalidSample> invalidSamples = new ArrayList<>();
+
+        try (Workbook workbook = WorkbookFactory.create(new File(excelPath))) {
+            Sheet sheet = workbook.getSheetAt(0);
+            System.out.println("[DEBUG] 读取Sheet: " + sheet.getSheetName());
+            
+            for (Row row : sheet) {
+                if (row.getRowNum() == 0) {
+                    System.out.println("[DEBUG] 跳过标题行");
+                    continue;
+                }
+                
+                String status = getCellValue(row.getCell(6));
+                String sampleId = getCellValue(row.getCell(0));
+                System.out.println("[PROCESS] 校验样本: " + sampleId + " | 状态: " + status);
+
+                if (!validateStatus(status, currentStep)) {
+                    String reason = getInvalidReason(status, currentStep);
+                    System.err.println("[WARN] 无效样本: " + sampleId + " | 原因: " + reason);
+                    invalidSamples.add(new InvalidSample(sampleId, status, reason));
+                }
+            }
+        }
+        System.out.println("[INFO] 校验完成，无效样本数: " + invalidSamples.size());
+        return new ValidationResult(invalidSamples.isEmpty(), invalidSamples);
+    }
+
+    private String getCellValue(Cell cell) {
+        if (cell == null) return "";
+        switch (cell.getCellType()) {
+            case STRING: return cell.getStringCellValue();
+            case NUMERIC: return String.valueOf((int) cell.getNumericCellValue());
+            default: return "";
+        }
+    }
+    
+    private boolean validateStatus(String status, int currentStep) {
+        try {
+            // 格式校验：XXX-XX-X
+        	if (!status.matches("^\\w{3}_\\d{2}_\\d$")){
+                System.err.println("[ERROR] 状态格式错误: " + status);
+                return false;
+            }
+
+        	String[] parts = status.split("_");
+            int statusStep = Integer.parseInt(parts[1]);
+            int statusValue = Integer.parseInt(parts[2]);
+
+            boolean isValid = true;
+            String logMsg = String.format("样本状态: %s | 当前步骤: %02d | 校验结果: ", status, currentStep);
+
+//            if (statusStep < (currentStep - 1)) {
+//                isValid = false;
+//                logMsg += "步骤未完成（要求≥" + String.format("%02d", currentStep-1) + ")";
+//            } else if (statusStep >= (currentStep - 1)) {
+//                isValid = (statusValue == 1);
+//                logMsg += statusValue == 1 ? "校验通过" : "状态未完成";
+//            }
+            if (currentStep == 1) {
+                // 当流程步骤为01时（currentStep=1）
+                isValid = (statusStep >= 0) && (statusValue == 0 || statusValue == 1);
+                if (!isValid) {
+                    logMsg += statusStep < 0 ? "步骤异常" : "状态值需为0或1";
+                }
+            } else {
+                // 其他流程步骤（currentStep≥2）
+                if (statusStep < (currentStep - 1)) {
+                    isValid = false;
+                    logMsg += "步骤未完成（要求≥" + String.format("%02d", currentStep-1) + ")";
+                } else {
+                    isValid = (statusValue == 1);
+                    logMsg += isValid ? "校验通过" : "状态未完成";
+                }
+            }
+
+            System.out.println(logMsg);
+            return isValid;
+
+        } catch (Exception e) {
+            System.err.println("[ERROR] 状态解析异常: " + status + " | 错误: " + e.getMessage());
+            return false;
+        }
+    }   
+
+//    private boolean isStatusValid(String status, int requiredStep) {
+//        // 示例校验逻辑：状态格式为 "STEP-01-1"
+//        String[] parts = status.split("-");
+//        return parts.length == 3 && 
+//               Integer.parseInt(parts[1]) >= requiredStep && 
+//               Integer.parseInt(parts[2]) == 1;
+//    }
+    
+//    private boolean isStatusValid(String status, int currentWorkflowStep) {
+//        if (status == null || !status.matches("\\w{3}-\\d{2}-\\d")) {
+//            return false;
+//        }
+//        
+//        String[] parts = status.split("-");
+//        int step = Integer.parseInt(parts[1]);
+//        int state = Integer.parseInt(parts[2]);
+//
+//        if (currentWorkflowStep == 1) {
+//            return step >= 0 && (state == 0 || state == 1);
+//        } else if (currentWorkflowStep == 2) {
+//            return step >= 1 && state == 1;
+//        }
+//        return false;
+//    }
+//
+//    private String generateRequirement(int currentWorkflowStep) {
+//        if (currentWorkflowStep == 1) {
+//            return "要求步骤≥00且状态有效（0或1）";
+//        } else if (currentWorkflowStep == 2) {
+//            return "必须完成步骤01且状态=1";
+//        }
+//        return "未知流程要求";
+//    }
+    
+    private String getInvalidReason(String status, int currentStep) {
+        try {
+            String[] parts = status.split("_");
+            int statusStep = Integer.parseInt(parts[1]);
+            int statusValue = Integer.parseInt(parts[2]);
+
+            if (currentStep == 1) {
+                if (statusStep < 0) return "步骤异常";
+                return statusValue != 0 && statusValue != 1 ? "状态值需为0或1" : "";
+            } else {
+                if (statusStep < (currentStep - 1)) {
+                    return String.format("步骤不足（当前要求≥%02d）", currentStep - 1);
+                } else {
+                    return statusValue != 1 ? "状态未完成" : "";
+                }
+            }
+        } catch (Exception e) {
+            return "状态格式错误";
+        }
+    }
+    
+    public String generateStatusParam(String dataTypeId, String workflowId) throws IOException {
+        DataConfig config = loadDataConfig();
+        
+        // 获取dataType的abbreviation
+        String dataTypeAbbr = config.getDataTypes().stream()
+            .filter(dt -> dt.getId().equals(dataTypeId))
+            .findFirst()
+            .map(DataType::getAbbreviation)
+            .orElseThrow(() -> new RuntimeException("无效的数据类型ID: " + dataTypeId));
+        
+        // 获取workflow的abbreviation
+        String workflowAbbr = config.getDataTypes().stream()
+            .filter(dt -> dt.getId().equals(dataTypeId))
+            .flatMap(dt -> dt.getWorkflows().stream())
+            .filter(wf -> wf.getId().equals(workflowId))
+            .findFirst()
+            .map(Workflow::getAbbreviation)
+            .orElseThrow(() -> new RuntimeException("无效的工作流ID: " + workflowId));
+        
+        // 提取数字部分并拼接
+        return extractNumberSuffix(dataTypeAbbr) + "_" + extractNumberSuffix(workflowAbbr) + "_" + "1";
+    }
+    
+    private String extractNumberSuffix(String input) {
+        Matcher matcher = Pattern.compile("\\d+$").matcher(input);
+        return matcher.find() ? matcher.group() : "000"; // 默认值处理异常情况
+    }
+}

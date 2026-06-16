@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('新增流程步骤')" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-process-add">
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">步骤名称：</label>
+                    <div class="col-sm-8">
+                        <input name="flowName" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group" style="display: none">
+                    <label class="col-sm-3 control-label">步骤编号：</label>
+                    <div class="col-sm-8">
+                        <input id="typeNo" name="typeNo" class="form-control" type="text" required>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">步骤编码：</label>
+                    <div class="col-sm-8">
+                        <input name="back2" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>            
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">脚本文件路径：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="scriptPath" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">JSON文件路径：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="jsonPath" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">参数文件路径：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="configPath" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">备用1：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="back1" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var prefix = ctx + "system/process"
+        $("#form-process-add").validate({
+            focusCleanup: true
+        });
+
+        function submitHandler() {
+            if ($.validate.form()) {
+                $.operate.save(prefix + "/add", $('#form-process-add').serialize());
+            }
+        }
+        $("#typeNo").attr("value","[[${typeNo}]]");
+    </script>
+</body>
+</html>

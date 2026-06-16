@@ -1,0 +1,10 @@
+enrich:
+  gene_types:
+    - protein_coding
+#    - lncRNA
+#    - pseudogene
+  # 可扩展其他参数
+  padj_cutoff: 0.05          # 显著性阈值
+  lfc_cutoff: 1              # 差异倍数阈值(log2)
+  pvalueCutoff: 0.05
+  qvalueCutoff: 0.05

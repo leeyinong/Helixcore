@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('修改实验信息')" />
+    <th:block th:include="include :: datetimepicker-css" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-experimentItems-edit" th:object="${experimentItems}">
+            <input name="experimentNo" th:field="*{experimentNo}" type="hidden">
+            <div class="col-xs-12" style="display: none">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">项目No：</label>
+                    <div class="col-sm-8">
+                        <input name="projectNo" th:field="*{projectNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">实验名称：</label>
+                    <div class="col-sm-8">
+                        <input name="experimentName" th:field="*{experimentName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">实验时间：</label>
+                    <div class="col-sm-8">
+                        <div class="input-group date">
+                            <input name="experimentDate" th:value="${#dates.format(experimentItems.experimentDate, 'yyyy-MM-dd')}" class="form-control" placeholder="yyyy-MM-dd" type="text">
+                            <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">实验人员：</label>
+                    <div class="col-sm-8">
+                        <input name="contributors" th:field="*{contributors}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">SOP：</label>
+                    <div class="col-sm-8">
+                        <select name="SOP" class="form-control" th:with="type=${@dict.getType('experiment_sop')}">
+                            <option th:each="dict : ${type}" th:text="${dict.dictLabel}" th:value="${dict.dictValue}" th:field="*{SOP}"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12" style="display: none">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">用户ID：</label>
+                    <div class="col-sm-8">
+                        <input name="userId" th:field="*{userId}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12" style="display: none">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">部门ID：</label>
+                    <div class="col-sm-8">
+                        <input name="deptId" th:field="*{deptId}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">实验类型：</label>
+                    <div class="col-sm-8">
+                        <select name="back" class="form-control" th:with="type=${@dict.getType('experiment_type')}">
+                            <option th:each="dict : ${type}" th:text="${dict.dictLabel}" th:value="${dict.dictValue}" th:field="*{back}"></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12" style="display: none">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用1：</label>
+                    <div class="col-sm-8">
+                        <textarea name="back1" class="form-control">[[*{back1}]]</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">实验总结：</label>
+                    <div class="col-sm-8">
+                        <textarea name="summary" class="form-control" rows="12">[[*{summary}]]</textarea>
+                    </div>
+                </div>
+            </div>            
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+    <th:block th:include="include :: datetimepicker-js" />
+    <script th:inline="javascript">
+        var prefix = ctx + "experiment/experimentItems";
+        $("#form-experimentItems-edit").validate({
+            focusCleanup: true
+        });
+
+        function submitHandler() {
+            if ($.validate.form()) {
+                $.operate.save(prefix + "/edit", $('#form-experimentItems-edit').serialize());
+            }
+        }
+
+        $("input[name='experimentDate']").datetimepicker({
+            format: "yyyy-mm-dd",
+            minView: "month",
+            autoclose: true
+        });
+    </script>
+</body>
+</html>

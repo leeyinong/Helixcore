@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Implementation-Title: ruoyi
+Implementation-Version: 4.7.9
+Built-By: lyn
+Implementation-Vendor-Id: com.ruoyi
+Build-Jdk: 1.8.0_144
+Implementation-URL: http://www.ruoyi.vip
+Created-By: Maven Integration for Eclipse
+

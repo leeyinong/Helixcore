@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.system.process.mapper.DaProcessMapper">
+    
+    <resultMap type="DaProcess" id="DaProcessResult">
+        <result property="flowNo"    column="flowNo"    />
+        <result property="flowName"    column="flowName"    />
+        <result property="typeNo"    column="typeNo"    />
+        <result property="scriptPath"    column="scriptPath"    />
+        <result property="jsonPath"    column="jsonPath"    />
+        <result property="configPath"    column="configPath"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+        <result property="back3"    column="back3"    />
+        <result property="back4"    column="back4"    />
+        <result property="back5"    column="back5"    />
+    </resultMap>
+
+    <sql id="selectDaProcessVo">
+        select flowNo, flowName, typeNo, scriptPath, jsonPath, configPath, back1, back2, back3, back4, back5 from da_process
+    </sql>
+
+    <select id="selectDaProcessList" parameterType="DaProcess" resultMap="DaProcessResult">
+        <include refid="selectDaProcessVo"/>
+        <where>  
+            <if test="flowName != null  and flowName != ''"> and flowName like concat('%', #{flowName}, '%')</if>
+            <if test="typeNo != null "> and typeNo = #{typeNo}</if>
+            <if test="scriptPath != null  and scriptPath != ''"> and scriptPath = #{scriptPath}</if>
+            <if test="jsonPath != null  and jsonPath != ''"> and jsonPath = #{jsonPath}</if>
+            <if test="configPath != null  and configPath != ''"> and configPath = #{configPath}</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+            <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if>
+            <if test="back3 != null  and back3 != ''"> and back3 = #{back3}</if>
+            <if test="back4 != null  and back4 != ''"> and back4 = #{back4}</if>
+            <if test="back5 != null "> and back5 = #{back5}</if>
+        </where>
+    </select>
+    
+    <select id="selectDaProcessByFlowNo" parameterType="Long" resultMap="DaProcessResult">
+        <include refid="selectDaProcessVo"/>
+        where flowNo = #{flowNo}
+    </select>
+    
+    <select id="selectDaProcessByTypeNo" parameterType="Long" resultMap="DaProcessResult">
+        <include refid="selectDaProcessVo"/>
+        where typeNo = #{typeNo}
+    </select>
+
+    <select id="selectDependenciesByflowNo" parameterType="Long" resultType="java.lang.Long">
+	    SELECT p.dependsOnFlowNo 
+	    FROM process_dependencies p
+	    JOIN da_process d ON p.flowNo = d.flowNo
+	    WHERE d.flowNo = #{flowNo}
+    </select>
+    
+    <insert id="insertDaProcess" parameterType="DaProcess" useGeneratedKeys="true" keyProperty="flowNo">
+        insert into da_process
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="flowName != null">flowName,</if>
+            <if test="typeNo != null">typeNo,</if>
+            <if test="scriptPath != null">scriptPath,</if>
+            <if test="jsonPath != null">jsonPath,</if>
+            <if test="configPath != null">configPath,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+            <if test="back3 != null">back3,</if>
+            <if test="back4 != null">back4,</if>
+            <if test="back5 != null">back5,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="flowName != null">#{flowName},</if>
+            <if test="typeNo != null">#{typeNo},</if>
+            <if test="scriptPath != null">#{scriptPath},</if>
+            <if test="jsonPath != null">#{jsonPath},</if>
+            <if test="configPath != null">#{configPath},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+            <if test="back3 != null">#{back3},</if>
+            <if test="back4 != null">#{back4},</if>
+            <if test="back5 != null">#{back5},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDaProcess" parameterType="DaProcess">
+        update da_process
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="flowName != null">flowName = #{flowName},</if>
+            <if test="typeNo != null">typeNo = #{typeNo},</if>
+            <if test="scriptPath != null">scriptPath = #{scriptPath},</if>
+            <if test="jsonPath != null">jsonPath = #{jsonPath},</if>
+            <if test="configPath != null">configPath = #{configPath},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+            <if test="back3 != null">back3 = #{back3},</if>
+            <if test="back4 != null">back4 = #{back4},</if>
+            <if test="back5 != null">back5 = #{back5},</if>
+        </trim>
+        where flowNo = #{flowNo}
+    </update>
+
+    <delete id="deleteDaProcessByFlowNo" parameterType="Long">
+        delete from da_process where flowNo = #{flowNo}
+    </delete>
+
+    <delete id="deleteDaProcessByFlowNos" parameterType="String">
+        delete from da_process where flowNo in 
+        <foreach item="flowNo" collection="array" open="(" separator="," close=")">
+            #{flowNo}
+        </foreach>
+    </delete>
+
+</mapper>

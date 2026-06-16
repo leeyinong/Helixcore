@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.view.seqSample.mapper.SampleSeqRelationMapper">
+    
+    <resultMap type="SampleSeqRelation" id="SampleSeqRelationResult">
+        <result property="sampleSeqNo"    column="sampleSeqNo"    />
+        <result property="sequencingNo"    column="sequencingNo"    />
+        <result property="sampleNo"    column="sampleNo"    />
+        <result property="R1SystemName"    column="R1SystemName"    />
+        <result property="R1RawName"    column="R1RawName"    />
+        <result property="R2SystemName"    column="R2SystemName"    />
+        <result property="R2RawName"    column="R2RawName"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+    </resultMap>
+
+    <sql id="selectSampleSeqRelationVo">
+        select sampleSeqNo, sequencingNo, sampleNo, R1SystemName, R1RawName, R2SystemName, R2RawName, back1, back2 from sample_seq_relation
+    </sql>
+
+    <select id="selectSampleSeqRelationList" parameterType="SampleSeqRelation" resultMap="SampleSeqRelationResult">
+        <include refid="selectSampleSeqRelationVo"/>
+        <where>  
+            <if test="sequencingNo != null "> and sequencingNo = #{sequencingNo}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="R1SystemName != null  and R1SystemName != ''"> and R1SystemName like concat('%', #{R1SystemName}, '%')</if>
+            <if test="R1RawName != null  and R1RawName != ''"> and R1RawName like concat('%', #{R1RawName}, '%')</if>
+            <if test="R2SystemName != null  and R2SystemName != ''"> and R2SystemName like concat('%', #{R2SystemName}, '%')</if>
+            <if test="R2RawName != null  and R2RawName != ''"> and R2RawName like concat('%', #{R2RawName}, '%')</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+            <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if>
+        </where>
+    </select>
+    
+    <select id="selectSampleSeqRelationBySampleSeqNo" parameterType="Long" resultMap="SampleSeqRelationResult">
+        <include refid="selectSampleSeqRelationVo"/>
+        where sampleSeqNo = #{sampleSeqNo}
+    </select>
+    
+    <select id="selectSampleSeqRelationBySaSe"  resultMap="SampleSeqRelationResult">
+        <include refid="selectSampleSeqRelationVo"/>
+        where sampleNo = #{sampleNo} and sequencingNo = #{sequencingNo}
+    </select>
+
+    <insert id="insertSampleSeqRelation" parameterType="SampleSeqRelation" useGeneratedKeys="true" keyProperty="sampleSeqNo">
+        insert into sample_seq_relation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sequencingNo != null">sequencingNo,</if>
+            <if test="sampleNo != null">sampleNo,</if>
+            <if test="R1SystemName != null">R1SystemName,</if>
+            <if test="R1RawName != null">R1RawName,</if>
+            <if test="R2SystemName != null">R2SystemName,</if>
+            <if test="R2RawName != null">R2RawName,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sequencingNo != null">#{sequencingNo},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="R1SystemName != null">#{R1SystemName},</if>
+            <if test="R1RawName != null">#{R1RawName},</if>
+            <if test="R2SystemName != null">#{R2SystemName},</if>
+            <if test="R2RawName != null">#{R2RawName},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSampleSeqRelation" parameterType="SampleSeqRelation">
+        update sample_seq_relation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sequencingNo != null">sequencingNo = #{sequencingNo},</if>
+            <if test="sampleNo != null">sampleNo = #{sampleNo},</if>
+            <if test="R1SystemName != null">R1SystemName = #{R1SystemName},</if>
+            <if test="R1RawName != null">R1RawName = #{R1RawName},</if>
+            <if test="R2SystemName != null">R2SystemName = #{R2SystemName},</if>
+            <if test="R2RawName != null">R2RawName = #{R2RawName},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+        </trim>
+        where sampleSeqNo = #{sampleSeqNo}
+    </update>
+
+    <delete id="deleteSampleSeqRelationBySampleSeqNo" parameterType="Long">
+        delete from sample_seq_relation where sampleSeqNo = #{sampleSeqNo}
+    </delete>
+
+    <delete id="deleteSampleSeqRelationBySampleSeqNos" parameterType="String">
+        delete from sample_seq_relation where sampleSeqNo in 
+        <foreach item="sampleSeqNo" collection="array" open="(" separator="," close=")">
+            #{sampleSeqNo}
+        </foreach>
+    </delete>
+
+</mapper>

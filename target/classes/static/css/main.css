@@ -1,0 +1,23 @@
+html {
+	height:100%
+}
+body.signin {
+	height:auto;
+	background:url(../img/main.jpg) no-repeat center fixed;
+	-webkit-background-size:cover;
+	-moz-background-size:cover;
+	-o-background-size:cover;
+	background-size:cover
+}
+
+.article-content h2{
+font-size:18px;
+font-weight:bold;
+background-color: #CEEEFA;
+border-bottom: 1px solid;
+padding: 5px 15px;
+border-left: 8px solid;
+margin:18px 0px 18px -20px;
+overflow: hidden;
+}
+

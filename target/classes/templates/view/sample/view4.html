@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('样本整理')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+     	<div id="analysisNoValue" th:text="${analysisNo}" style="display: none;">analysisNo</div>
+        <div class="row">  
+            <div class="btn-group-sm" id="toolbar" role="group">
+<!--                 <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="view:sample:add"> -->
+<!--                     <i class="fa fa-plus"></i> 添加 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="view:sample:edit"> -->
+<!--                     <i class="fa fa-edit"></i> 修改 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="view:sample:remove"> -->
+<!--                     <i class="fa fa-remove"></i> 删除 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="view:sample:export"> -->
+<!--                     <i class="fa fa-download"></i> 导出 -->
+<!--                 </a> -->
+                <a class="btn btn-success" onclick="sampleSelect()">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+                <a class="btn btn-danger multiple disabled" onclick="removeSamplesAna()">
+                    <i class="fa fa-remove"></i> 删除
+                </a>
+                <a class="btn btn-primary multiple disabled" onclick="editGroup()">
+                    <i class="fa fa-barcode"></i> 编组
+                </a>         
+                <a class="btn btn-warning multiple disabled" onclick="exclude()">
+                    <i class="fa fa-exchange"></i> 移除
+                </a>
+                <a class="btn btn-info multiple disabled" onclick="include()">
+                    <i class="fa fa-exchange"></i> 移入
+                </a>
+                <a class="btn btn-primary" onclick="downloadSample()">
+                    <i class="fa fa-download"></i> 样本表
+                </a>
+                <div style="margin-top: 10px;">
+<!--                 	分析状态值由三部分组成，其中数据类型由三位数表示，分析流程由两位数表示，执行结果由单个数字表示，0代表执行失败，1代表执行成功。 -->
+<!-- 			                      例如，状态值001_01_1表示数据类型为Bulk Rnaseq，分析流程为preQc，且该流程执行成功。 -->
+			    <small style="font-size: 12px; color: #999; margin-top: 10px;">
+				【移除状态为已移除的样本不参与后续分析】
+			    </small>                
+                </div>                
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table-view4"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('view:sample:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('view:sample:remove')}]];
+        var prefix = ctx + "view/sample";
+        var prefix2 = ctx + "subAnalysis/downLoad";
+    	var backDatas = [[${@dict.getType('experiment_type')}]];
+    	var SOPDatas = [[${@dict.getType('experiment_sop')}]];
+    	var excludeDatas = [[${@dict.getType('sys_sample_exclude')}]];
+        var platformDatas = [[${@dict.getType('sequence_platform')}]];
+        var sequencetypeDatas = [[${@dict.getType('sequence_type')}]];
+        $(function() {
+            var options = {
+            	id: "bootstrap-table-view4",
+            	showSearch: false,
+//             	showRefresh: false,
+//             	showToggle: false,
+//             	showColumns: false,
+//                 data:[[${list4}]],
+				method: 'GET', // 强制使用 GET 请求
+				url: prefix + "/ajaxList4", // 动态数据接口
+			    queryParams: function(params) {  
+			        return $.extend({}, params, {
+	                    pageSize: params.limit,
+	                    pageNum: (params.offset / params.limit) + 1,
+			            analysisNo: $("#analysisNoValue").text().trim(),
+			            sort: params.sort,
+			            order: params.order
+			        });
+			    }, 
+                uniqueId: 'sampleSeqNo', 
+                modalName: "项目实验样本信息",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'projectNo',
+                    title: '项目id',
+                    visible: false
+                },
+                {
+                    field: 'projectName',
+                    title: '项目名称',
+		            sortable: true
+                },
+                {
+                    field: 'contactName',
+                    title: '负责人'
+                },
+                {
+                    field: 'startDate',
+                    title: '开始时间',
+                    visible: false
+                },
+                {
+                    field: 'endDate',
+                    title: '结束时间',
+                    visible: false
+                },
+                {
+                    field: 'userId',
+                    title: '用户ID',
+                    visible: false
+                },
+                {
+                    field: 'deptId',
+                    title: '部门ID',
+                    visible: false
+                },
+                {
+                    field: 'experimentNo',
+                    title: '实验No',
+                    visible: false
+                },
+                {
+                    field: 'experimentName',
+                    title: '实验名称',
+		            sortable: true
+                },
+                {
+                    field: 'back',
+                    title: '实验类型',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(backDatas, value);
+                     },
+                },
+                {
+                    field: 'sequencingPlatform',
+                    title: '测序平台',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(platformDatas, value);
+                     }
+                },
+                {
+                    field: 'sequencingType',
+                    title: '测序类型',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(sequencetypeDatas, value);
+                     }
+                },
+                {
+                    field: 'sop',
+                    title: 'SOP',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(SOPDatas, value);
+                    },
+                },
+                {
+                    field: 'experimentDate',
+                    title: '实验时间'
+                },
+                {
+                    field: 'sampleNo',
+                    title: 'sampleNo'
+                },
+                {
+                    field: 'sampleSeqNo',
+                    title: 'sampleSeqNo'
+                },
+                {
+                    field: 'sampleName',
+                    title: '样本名称',
+		            sortable: true
+                },
+                {
+                    field: 'sampleGroup',
+                    title: '实验分组',
+		            sortable: true
+                },
+                {
+                    field: 'downGroup',
+                    title: '分析分组',
+		            sortable: true
+                },
+                {
+                    field: 'exclude',
+                    title: '移除状态',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(excludeDatas, value);
+                     },
+                },
+                {
+                    field: 'sampleGenus',
+                    title: '样本种属',
+                    visible: false
+                },
+                {
+                    field: 'sampleType',
+                    title: '样本类型',
+                    visible: false
+                },
+                {
+                    field: 'sampleNum',
+                    title: '样本量',
+                    visible: false
+                },
+                {
+                    field: 'filename',
+                    title: 'R1文件名',
+                    visible: false
+                },
+                {
+                    field: 'remark',
+                    title: '备注',
+                    visible: false
+                },
+                {
+                    field: 'fileLocation',
+                    title: 'R1保存文件名',
+                    visible: false
+                },
+                {
+                    field: 'sampleFullname',
+                    title: 'R2文件名',
+                    visible: false
+                },
+                {
+                    field: 'oldSampleName',
+                    title: 'R2保存文件名',
+                    visible: false
+                },
+                {
+                    field: 'sequencingNo',
+                    title: '测序No',
+                    visible: false
+                },
+                {
+                    field: 'analysisNo',
+                    title: '数据分析No',
+                    visible: false
+                },
+                {
+                    field: 'i7INDEXNO',
+                    title: 'i7 INDEX NO',
+                    visible: false
+                },
+                {
+                    field: 'i7INDEXSequences',
+                    title: 'i7 INDEX Sequences',
+                    visible: false
+                },
+                {
+                    field: 'i5INDEXNO',
+                    title: 'i5 INDEX NO',
+                    visible: false
+                },
+                {
+                    field: 'i5INDEXSequences',
+                    title: 'i5 INDEX Sequences',
+                    visible: false
+                }]
+            };
+            $.table.init(options);
+        });
+        
+        function removeSamplesAna(){
+        	table.set();
+            var analysisNoElement = document.getElementById('analysisNoValue');
+            var analysisNo = analysisNoElement.textContent || analysisNoElement.innerText;
+        	var rows = $.common.isEmpty(table.options.uniqueId) ? $.table.selectFirstColumns() : $.table.selectColumns(table.options.uniqueId);
+        	if (rows.length == 0) {
+        		$.modal.alertWarning("请至少选择一条记录");
+        		return;
+        	}
+            // 新增校验逻辑
+            function checkBeforeDelete() {
+//                 $.modal.loading("正在检查样本关联性...");
+                var checkUrl = prefix + "/checkSamplesUsage";
+                var checkData = { 
+                    "sampleSeqNos": rows.join(), 
+                    "analysisNo": analysisNo 
+                };
+                
+                // 发送校验请求
+                $.ajax({
+                    url: checkUrl,
+                    type: "POST",
+                    dataType: "json",
+                    data: checkData,
+                    success: function(result) {
+                        $.modal.closeLoading();
+                        if (result.code == 0 && result.hasUsage) { 
+                            // 存在关联记录，阻断删除
+                            $.modal.alertError("样本已被步骤使用，无法删除，请先删除相应步骤任务");
+                        } else { 
+                            // 无关联记录，继续删除
+                            confirmDelete();
+                        }
+                    },
+                    error: function() {
+                        $.modal.closeLoading();
+                        $.modal.alertError("校验请求失败");
+                    }
+                });
+            }
+
+            // 原删除确认逻辑封装为独立函数
+            function confirmDelete() {
+                $.modal.confirm("确认要删除选中的" + rows.length + "条数据出数据分析?", function() {
+                    var url = prefix + "/removeSamplesAna";
+                    var data = { 
+                        "sampleSeqNos": rows.join(),
+                        "analysisNo": analysisNo 
+                    };
+                    $.operate.submit(url, "post", "json", data);
+                });
+            }
+
+            // 先执行校验，再触发删除确认
+            checkBeforeDelete();        	
+//         	$.modal.confirm("确认要删除选中的" + rows.length + "条数据出数据分析?", function() {
+//         		var url = prefix + "/removeSamplesAna";
+//         		var data = { "sampleNos": rows.join(),
+//         				"analysisNo": analysisNo};
+//         		$.operate.submit(url, "post", "json", data);
+//         	});
+        }
+        
+//         function editGroup() {
+//             table.set();
+//             var analysisNo = $("#analysisNoValue").text().trim();
+//             var rows = $.table.selectColumns(table.options.uniqueId);
+            
+//             if (rows.length === 0) {
+//                 layer.msg('请至少选择一条记录', {icon: 0});
+//                 return;
+//             }
+
+//             layer.prompt({
+//                 title: '请输入分组名称',
+//                 formType: 0, // 0-文本输入
+//                 maxlength: 200,
+//                 btn: ['确定', '取消']
+//             }, function(value, index) {
+//                 layer.close(index);
+//                 if (!value) {
+//                     layer.msg('分组名称不能为空', {icon: 2});
+//                     return;
+//                 }
+//                 // 第二层确认
+//                 layer.confirm('确认更新'+rows.length+'条记录的分组？', {
+//                     icon: 3, 
+//                     title: '操作确认'
+//                 }, function(index) {
+//                     var data = {
+//                         "sampleNos": rows.join(),
+//                         "analysisNo": analysisNo,
+//                         "groupName": value
+//                     };
+//                     $.operate.submit(url, "post", "json", data);
+//                     layer.close(index);
+//                 });
+//             });
+//         }
+		function editGroup() {
+		    table.set();
+		    var analysisNo = $("#analysisNoValue").text().trim();
+		    var rows = $.table.selectColumns(table.options.uniqueId);
+		    var url = prefix + "/editGroup";
+		    
+		    if (rows.length === 0) {
+		        layer.msg('请至少选择一条记录', {icon: 0});
+		        return;
+		    }
+		
+		    layer.prompt({
+		        title: '请输入分组名称',
+		        formType: 0, // 0-文本输入
+		        maxlength: 200,
+		        btn: ['确定', '取消']
+		    }, function(value, index) {
+		        if (!value) {
+		            layer.msg('分组名称不能为空', {icon: 2});
+		            return;
+		        }
+		
+		        // 校验规则：仅支持中文、英文、数字和下划线
+		        var regex = /^[\u4e00-\u9fa5a-zA-Z0-9_]+$/;
+		        if (!regex.test(value)) {
+		            layer.msg('分组名称仅支持中文、英文、数字和下划线', {icon: 2});
+		            return;
+		        }
+		        layer.close(index);
+		
+		        // 第二层确认
+// 		        layer.confirm('确认更新' + rows.length + '条记录的分组？', {
+// 		            icon: 3, 
+// 		            title: '操作确认'
+// 		        }, function(confirmIndex) {
+// 		            var data = {
+// 		                "sampleNos": rows.join(),
+// 		                "analysisNo": analysisNo,
+// 		                "groupName": value
+// 		            };
+// 		            $.operate.submit(url, "post", "json", data);
+// 		            layer.close(confirmIndex);
+// 		        });
+		        var data = {
+		                "sampleSeqNos": rows.join(),
+		                "analysisNo": analysisNo,
+		                "groupName": value
+		            };
+		            $.operate.submit(url, "post", "json", data);		        
+		    });
+		}
+        
+        
+
+        
+		/*添加样本*/
+		function sampleSelect() {
+			var analysisNoElement = document.getElementById('analysisNoValue');
+			var analysisNo = analysisNoElement.textContent || analysisNoElement.innerText;
+		    var url = prefix + '/list3?analysisNo='+analysisNo;
+		    $.modal.open("添加样本", url,1190,745);
+		}
+		
+		window.addEventListener('storage', function(event) {
+		    if (event.key === 'dataUpdated4' && event.newValue === 'true') {
+		        // 刷新表格
+		        $('#bootstrap-table-view4').bootstrapTable('refresh');
+		        // 清除标志
+		        localStorage.removeItem('dataUpdated4');
+		    }
+		});
+		
+		/*移除*/
+        function exclude(){
+        	table.set();
+            var analysisNoElement = document.getElementById('analysisNoValue');
+            var analysisNo = analysisNoElement.textContent || analysisNoElement.innerText;
+        	var rows = $.common.isEmpty(table.options.uniqueId) ? $.table.selectFirstColumns() : $.table.selectColumns(table.options.uniqueId);
+        	if (rows.length == 0) {
+        		$.modal.alertWarning("请至少选择一条记录");
+        		return;
+        	}
+            // 状态校验
+            var $table = $('#bootstrap-table-view4');
+            var isValid = true;
+
+            rows.forEach(function(sampleNo) {
+                var rowData = $table.bootstrapTable('getRowByUniqueId', sampleNo);
+                if (rowData.exclude === "true") {
+                    isValid = false;
+                    return false; // 终止循环
+                }
+            });
+
+            if (!isValid) {
+                $.modal.alertWarning("仅允许移除Exclude值为 <span style='color:#1ab394'>false</span> 的记录");
+                return;
+            }
+        	$.modal.confirm("确认要移除选中的" + rows.length + "条数据出数据分析?", function() {
+        		var url = prefix + "/exclude";
+        		var data = { "sampleSeqNos": rows.join(),
+        				"analysisNo": analysisNo};
+        		$.operate.submit(url, "post", "json", data);
+        	});
+        }	
+		
+		/*解除移除*/
+        function include(){
+        	table.set();
+            var analysisNoElement = document.getElementById('analysisNoValue');
+            var analysisNo = analysisNoElement.textContent || analysisNoElement.innerText;
+        	var rows = $.common.isEmpty(table.options.uniqueId) ? $.table.selectFirstColumns() : $.table.selectColumns(table.options.uniqueId);
+        	if (rows.length == 0) {
+        		$.modal.alertWarning("请至少选择一条记录");
+        		return;
+        	}
+            // 状态校验
+            var $table = $('#bootstrap-table-view4');
+            var isValid = true;
+
+            rows.forEach(function(sampleNo) {
+                var rowData = $table.bootstrapTable('getRowByUniqueId', sampleNo);
+                if (rowData.exclude === "false") {
+                    isValid = false;
+                    return false; // 终止循环
+                }
+            });
+
+            if (!isValid) {
+                $.modal.alertWarning("仅允许移入Exclude值为 <span style='color:#1ab394'>true</span> 的记录");
+                return;
+            }
+        	$.modal.confirm("确认要解除移除选中的" + rows.length + "条数据到数据分析?", function() {
+        		var url = prefix + "/include";
+        		var data = { "sampleSeqNos": rows.join(),
+        				"analysisNo": analysisNo};
+        		$.operate.submit(url, "post", "json", data);
+        	});
+        }
+		
+		/*下载样本表*/
+        function downloadSample() {
+        	table.set();
+            var analysisNoElement = document.getElementById('analysisNoValue');
+            var analysisNo = analysisNoElement.textContent || analysisNoElement.innerText;
+            const downloadUrl = prefix2 + '/downloadSample/' + analysisNo;
+
+            // 发起GET请求
+            fetch(downloadUrl)
+            .then(response => {
+                if (!response.ok) {
+                    return response.text().then(text => {
+                        throw new Error(text || '下载失败');
+                    });
+                }
+                
+                // 从响应头获取文件名
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let fileName = 'analysis.xlsx'; // 默认文件名
+                
+                if (contentDisposition) {
+                    const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                    const matches = filenameRegex.exec(contentDisposition);
+                    if (matches != null && matches[1]) { 
+                        fileName = matches[1].replace(/['"]/g, '');
+                        fileName = decodeURIComponent(fileName);
+                    }
+                }
+
+                return response.blob().then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                });
+            })
+            .catch(error => {
+                console.error('下载错误:', error);
+                alert(error.message);
+            });
+        }
+		
+    </script>
+</body>
+</html>

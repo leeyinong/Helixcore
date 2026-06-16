@@ -1,0 +1,70 @@
+{
+  "dataTypes": [
+    {
+      "id": "bulkRnaseq",
+      "name": "Bulk RNA-seq",
+      "processes": [
+        {
+          "id": "qualityControl",
+          "name": "Quality Control",
+          "softwares": [
+            {
+              "id": "fastqc",
+              "name": "FastQC",
+              "parameters": [
+                {
+                  "id": "threads",
+                  "name": "Threads",
+                  "type": "number",
+                  "defaultValue": "4"
+                }
+              ]
+            },
+            {
+              "id": "fastp",
+              "name": "FastP",
+              "parameters": [
+                {
+                  "id": "window",
+                  "name": "Window Size",
+                  "type": "number",
+                  "defaultValue": "4"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "upstreamAnalysis",
+          "name": "Upstream Analysis",
+          "softwares": [
+            {
+              "id": "hisat2",
+              "name": "HISAT2",
+              "parameters": [
+                {
+                  "id": "aligner",
+                  "name": "Aligner Options",
+                  "type": "text",
+                  "defaultValue": "--options"
+                }
+              ]
+            },
+            {
+              "id": "STAR",
+              "name": "STAR",
+              "parameters": [
+                {
+                  "id": "genome",
+                  "name": "Genome",
+                  "type": "text",
+                  "defaultValue": "--genomeDir"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

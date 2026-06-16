@@ -1,0 +1,296 @@
+---
+title: "Enrichment Analysis for RNA Sequencing Data"
+params:
+  output_dir: ""
+  download_dir: ""
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  html_document:
+    template: null
+    toc: false
+    toc_depth: 2
+    toc_float: false
+    theme: null
+    highlight: tango
+    css: styles.css
+    includes:
+      in_header: header.html
+      in_footer: footer.html
+    md_extensions: +raw_attribute
+---
+<br>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(ggplot2)
+library(knitr)
+library(tidyr)
+library(dplyr)
+library(plotly)
+library(heatmaply)
+library(htmltools)
+
+fn_dir    <- params$output_dir
+report_dir <- params$download_dir
+fn_sp    <- file.path(fn_dir,"samples_full.csv")
+metadata_file <- file.path(fn_dir, "enrich_Results", "analysis_metadata.csv")
+
+sp_info <- read.csv(
+  fn_sp,
+  fileEncoding = "UTF-8",
+  sep = ","
+)
+dir_list <- file.path(fn_dir, sp_info$SampleID)
+metadata <- read.csv(metadata_file, header = TRUE)
+```
+<br>
+  
+
+# 1.Information of Samples
+
+
+```{r SampleOverview}
+fns <- file.path(fn_dir,"samples_full.csv")
+df <- NULL
+table1 <- read.csv(fns)
+selected_table <- table1[, c("SampleID", "SampleName", "DownGroup", "SampleGenus")]
+colnames(selected_table) <- c("SampleID", "SampleName", "GroupName", "species")
+
+kable(
+  selected_table
+)
+
+```
+<div class="note">
+For detailed sample information, please refer to the file samples_full.csv.
+</div>
+<br>
+
+# 2.DEG statistics
+
+```{r comparisons, results='asis', echo=FALSE}
+# 获取所有两两比较的目录
+comparison_dirs <- list.dirs(file.path(fn_dir, "enrich_Results"), recursive = FALSE, full.names = FALSE)
+
+# 过滤出比较组目录（排除非比较目录）
+exclude_files <- c("analysis_metadata.csv", "combined_significant_genes.csv", "group_mean_deg.csv",
+"group_correlation_heatmap.html", "sample_clustering_heatmap.html", "group_correlation_heatmap_files",
+"sample_clustering_heatmap_files")
+comparison_dirs <- comparison_dirs[!(comparison_dirs %in% exclude_files)]
+
+# 创建结果汇总表格
+results_summary <- lapply(comparison_dirs, function(dir) {
+  sig_file <- file.path(fn_dir, "enrich_Results", dir, "significant_genes.csv")
+
+  if (file.exists(sig_file)) {
+    sig_genes <- read.csv(sig_file)
+    total_genes <- nrow(sig_genes)
+    up_genes <- sum(sig_genes$logFC > 0)
+    down_genes <- sum(sig_genes$logFC < 0)
+
+    return(data.frame(
+      Comparison = dir,
+      Genes = total_genes,
+      Upregulated = up_genes,
+      Downregulated = down_genes
+    ))
+  } else {
+    return(data.frame(
+      Comparison = dir,
+      Genes = 0,
+      Upregulated = 0,
+      Downregulated = 0
+    ))
+  }
+}) %>% bind_rows() %>% arrange(desc(Genes))
+# 获取第一个比较组的名称(第一个就是差异基因最多的，前边有排序)
+first_comp <- results_summary$Comparison[1]
+base_img_path <- file.path(fn_dir, "enrich_Results", first_comp, "visualization_results")
+
+kable(
+  results_summary
+)
+```
+<div class="note">
+The DEG statistics for all pairwise sample comparisons. Each comparison group is identified in the “Comparison” column with the following information:
+Genes:: Total differentially expressed genes meeting the filter criteria (adjusted p-value < 0.05 and |log2FC| > 1)
+Upregulated: Number of significantly upregulated genes (log2FC > 1)
+Downregulated: Number of significantly downregulated genes (log2FC < -1)
+
+</div>
+
+
+# 3. Cluster analysis
+## 3.1 hierarchical clustering across sample groups
+```{r group_correlation_heatmap, echo=FALSE, results='asis', out.width="75%", fig.align="center"}
+group_correlation_heatmap <- file.path(fn_dir, "enrich_Results", "group_correlation_heatmap.html")
+if (file.exists(group_correlation_heatmap)) {
+
+  htmltools::includeHTML(group_correlation_heatmap)
+
+  }
+```
+<br>
+<div class="note">
+Hierarchical clustering was performed on the entire set of differentially expressed genes (DEGs) identified by DESeq2.
+The expression profiles were first normalized using the Regularized Logarithm (RLE) transformation to account for library
+size differences and variance stabilization.(input file: normalized_rle_counts.csv)
+For all sample group, gene expression levels were averaged across biological replicates within the group,
+generating a group-averaged expression matrix. Then the matrix was processed by heatmaply_cor for hierarchical clustering.
+</div>
+<br>
+
+## 3.2 hierarchical clustering heatmap of DEGs
+
+
+```{r sample_clustering_heatmap, echo=FALSE, results='asis', fig.height=8, out.width="75%", fig.align="center"}
+sample_clustering_heatmap <- file.path(fn_dir, "enrich_Results", "sample_clustering_heatmap.html")
+if (file.exists(sample_clustering_heatmap)) {
+
+  htmltools::includeHTML(sample_clustering_heatmap)
+
+  }
+```
+<br>
+<div class="note">
+In inter-sample DEG hierarchical clustering analysis, z-score normalization is first applied to the expression profile of each gene,
+followed by hierarchical clustering on individual samples using the entire DEG set.
+The objective is to cluster samples based on transcriptional similarity. (input file: normalized_rle_counts.csv)
+</div>
+<br>
+
+# 4. Enrichment Analysis
+```{r first-comparison-title, echo=FALSE, results='asis'}
+cat(paste0('<h3>Due to space limitations in the report, only the visualization results for one group are presented below.
+The results for the remaining groups are available in their respective folders.<br><br>Report Showcase Group Explanation:', first_comp, '</h3><br>'))
+```
+<br>
+
+## 4.1 GO Enrichment Analysis with ORA
+
+
+```{r GO_dot_plot, echo=FALSE, results='asis', out.width="75%", fig.align="center"}
+img_path <- file.path(base_img_path, "GO_dot_plot.png")
+if (file.exists(img_path)) {
+knitr::include_graphics(img_path)
+} else {
+  cat('<div class="image-missing">',
+      '<p>An error occurred while generating the GO enrichment plot using ggplot2. Please check the ego_df.csv result file for the complete GO analysis results.</p>',
+      '</div>')
+}
+```
+
+<br>
+<div class="note">
+This figure presents GO enrichment results generated via the ORA (Over-Representation Analysis) algorithm in the clusterProfiler package (v4.10.0),
+with the complete results exported to a CSV file (ego_df.csv).The top 10 most significant GO terms per category were visualized.
+
+This figure visualizes the Gene Ontology (GO) enrichment results for differentially expressed genes.The figure is divided into three panels:
+Biological Process (BP), Cellular Component (CC), and Molecular Function (MF).In each panel, the y-axis lists significant GO terms sorted by
+ adjusted p-value (padj) (most significant at the bottom).The x-axis indicates the z-score, reflecting the enrichment direction of the gene set:
+ positive values (red) represent activation(enrichment of up-regulated genes) and negative values (blue) represent suppression
+ (enrichment of down-regulated genes).Each term is represented by a horizontal bar whose color and length correspond to the magnitude and
+ direction of the z-score.The bar ends are annotated with the specific z-score value and adjusted p-value (padj).
+</div>
+<br>
+
+
+## 4.2 KEGG Enrichment Analysis with ORA
+
+```{r KEGG_dot_plot, echo=FALSE, results='asis', out.width="75%", fig.align="center"}
+img_path <- file.path(base_img_path, "KEGG_dot_plot.png")
+if (file.exists(img_path)) {
+knitr::include_graphics(img_path)
+} else {
+  cat('<div class="image-missing">',
+      '<p>An error occurred while generating the KEGG enrichment plot using ggplot2. Please check the kegg_df.csv result file for the complete GO analysis results.</p>',
+      '</div>')
+}
+```
+
+<br>
+<div class="note">
+This figure presents KEGG enrichment results generated via the ORA (Over-Representation Analysis) algorithm in the clusterProfiler package (v4.10.0),
+with the complete results exported to a CSV file (kegg_df.csv).This figure presents KEGG enrichment results generated via the ORA
+(Over-Representation Analysis) algorithm in the clusterProfiler package (v4.10.0), with the complete results exported to a CSV file (kegg_df.csv).
+
+It displays the top 10 significant KEGG pathways sorted by adjusted p-value (padj, descending on y-axis with names truncated to 35 characters).
+The x-axis zscore indicates functional directionality (negative/blue: suppressed, positive/red: activated), gray text annotates exact padj values,
+and white points (color-mapped to zscore intensity) align with a central black line marking the activation/suppression threshold.
+</div>
+<br>
+
+```{r kegg_network, echo=FALSE, results='asis', out.width="75%", fig.align="center"}
+img_path <- file.path(base_img_path, "kegg_network.png")
+if (file.exists(img_path)) {
+knitr::include_graphics(img_path)
+} else {
+  cat('<div class="image-missing">',
+      '<p>An error occurred while generating the KEGG Network plot using aPEAR. Please check the kegg_df.csv result file for the complete GO analysis results.</p>',
+      '</div>')
+}
+```
+
+<br>
+<div class="note">
+This KEGG enrichment network was generated using the aPEAR package (v1.0).
+
+Nodes represent KEGG pathways, with colors indicating increasing significance of adjusted p-values (p.adjust),
+and size proportional to the number of enriched genes (Count). Edges denote functional similarity between pathways,
+while clusters (encircled by ellipses) reflect modular associations.
+</div>
+<br>
+
+
+## 4.3 KEGG Enrichment Analysis with GSEA
+```{r kegg_gsea, echo=FALSE, results='asis', out.width="75%", fig.align="center"}
+img_path <- file.path(base_img_path, "GSEA_KEGG_plot.png")
+if (file.exists(img_path)) {
+knitr::include_graphics(img_path)
+} else {
+  cat('<div class="image-missing">',
+      '<p>An error occurred while generating the KEGG GSEA plot using ggplot2. Please check the gsea_kegg_df.csv result file for the complete GO analysis results.</p>',
+      '</div>')
+}
+```
+<br>
+<div class="note">
+This figure presents KEGG enrichment results generated via the GSEA (Gene Set Enrichment Analysis) in the clusterProfiler package (v4.10.0),
+with the complete results exported to a CSV file (gsea_kegg_df.csv).
+
+This plot displays with pathways on the y-axis sorted by descending p.adjust (names truncated to 35 characters).The x-axis NES indicates overall
+pathway direction (negative/blue: suppressed, positive/red: activated), gray text annotates exact p.adjust values,and point color intensity maps to NES magnitude.
+</div>
+<br>
+
+```{r kegg_gsea_network, echo=FALSE, results='asis', out.width="75%", fig.align="center"}
+img_path <- file.path(base_img_path, "kegg_gsea_network.png")
+if (file.exists(img_path)) {
+knitr::include_graphics(img_path)
+} else {
+  cat('<div class="image-missing">',
+      '<p>An error occurred while generating the KEGG Network plot using aPEAR. Please check the gsea_kegg_df.csv result file for the complete GO analysis results.</p>',
+      '</div>')
+}
+```
+<br>
+<div class="note">
+This KEGG GSEA enrichment network plot is generated by the aPEAR package (v1.0).
+
+Nodes denote KEGG pathways, with color intensity mapping adjusted p-value significance (p.adjust; red→blue: significant→non-significant),
+and size scaling with enriched gene counts.
+
+</div>
+<br>
+
+
+
+
+
+
+
+
+
+
+
+

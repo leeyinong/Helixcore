@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('数据分析任务列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+                        <ul>
+                            <li>
+                                <label>创建时间：</label>
+                                <input type="text" class="time-input" placeholder="请选择创建时间" name="analysisDate"/>
+                            </li>
+                            <li>
+                                <label>开始时间：</label>
+                                <input type="text" class="time-input" placeholder="请选择开始时间" name="startDate"/>
+                            </li>
+                            <li>
+                                <label>结束时间：</label>
+                                <input type="text" class="time-input" placeholder="请选择结束时间" name="endTime"/>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+			<div class="col-sm-12 select-table table-striped">
+			    <table id="bootstrap-table"></table>
+			</div>            
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="analysis:analysisitems:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+                <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="analysis:analysisitems:edit">
+                    <i class="fa fa-edit"></i> 修改
+                </a>
+<!--                 <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="analysis:analysisitems:remove"> -->
+<!--                     <i class="fa fa-remove"></i> 删除 -->
+<!--                 </a> -->
+<!--                 <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="analysis:analysisitems:export"> -->
+<!--                     <i class="fa fa-download"></i> 导出 -->
+<!--                 </a> -->
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('analysis:analysisitems:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('analysis:analysisitems:remove')}]];
+        var prefix = ctx + "analysis/analysisitems";
+        var prefix1 = ctx + "view/sample";
+        $(function() {
+            var options = {
+                url: prefix + "/list",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                modalName: "数据分析任务",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'analysisNo',
+                    title: '分析项目No',
+                    visible: false
+                },
+                {
+                    field: 'back1',
+                    title: '分析项目编号'
+                },
+                {
+                    field: 'back2',
+                    title: '样本表',
+                    visible: false
+                },
+                {
+                    field: 'back4',
+                    title: '创建人'
+                },
+                {
+                    field: 'analysisDate',
+                    title: '创建时间'
+                },
+                {
+                    field: 'startDate',
+                    title: '开始时间',
+                    visible: false
+                },
+                {
+                    field: 'endTime',
+                    title: '结束时间',
+                    visible: false
+                },
+                {
+                    field: 'analysisContent',
+                    title: '项目描述',
+                    width: 400,
+                },
+                {
+                    title: '操作',
+                    align: 'left',
+                    width: 350,
+                    formatter: function(value, row, index) {
+                        var actions = [];
+//                         actions.push('<a class="btn btn-warning btn-xs" href="javascript:void(0)" onclick="sampleSelect(\'' + row.analysisNo + '\')"><i class="fa fa-plus"></i> 样本选择</a> ');
+                        actions.push('<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="previewByAnalysisNo(\'' + row.analysisNo + '\')"><i class="fa fa-bar-chart-o"></i> 样本整理</a> ');
+                        actions.push('<a class="btn btn-primary btn-xs" href="javascript:void(0)" onclick="analysisByAnalysisNo(\'' + row.analysisNo + '\')"><i class="fa fa-tasks"></i> 数据分析任务</a> ');
+                        actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.analysisNo + '\')"><i class="fa fa-edit"></i> 编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.analysisNo + '\')"><i class="fa fa-remove"></i> 删除</a> ');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+        
+        
+		/*样本选择*/
+		function sampleSelect(analysisNo) {
+		    var url = prefix1 + '/list3?analysisNo='+analysisNo;
+// 		    window.location.href = url;
+		    $.modal.open("样本选择", url,1190,745);
+		}
+		
+		/*查看*/
+		function previewByAnalysisNo(analysisNo) {
+		    var url = prefix1 + '/list4?analysisNo='+analysisNo;
+		    $.modal.openTab("样本整理", url);
+		}
+		
+		/*分析*/
+		function analysisByAnalysisNo(analysisNo) {
+		    var url = prefix1 + '/list5?analysisNo='+analysisNo;
+		    $.modal.openTab("数据分析任务", url);
+		}
+
+    </script>
+</body>
+</html>

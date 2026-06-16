@@ -1,0 +1,76 @@
+package com.ruoyi.common.utils.file;
+
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.stereotype.Component;
+
+import com.ruoyi.project.view.sample.domain.VProjectExperimentSample;
+
+import java.io.*;
+import java.util.List;
+
+@Component
+public class SampleExcelUtil {
+
+    public static void generateExcel(List<VProjectExperimentSample> samples, String filePath,String ROOT_UPLOAD_DIR) {
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Sample Data");
+
+        // 创建标题行
+        Row titleRow = sheet.createRow(0);
+        titleRow.createCell(0).setCellValue("SampleID");
+        titleRow.createCell(1).setCellValue("R1LocationPath");
+        titleRow.createCell(2).setCellValue("R2LocationPath");
+        titleRow.createCell(3).setCellValue("SampleName");
+        titleRow.createCell(4).setCellValue("SampleGroup");
+        titleRow.createCell(5).setCellValue("SampleGenus");
+
+        // 填充数据行
+        int rowNum = 1;
+        for (VProjectExperimentSample sample : samples) {
+            // 获取R1和R2文件路径
+            String R1Location = sample.getFileLocation();
+            String R2Location = sample.getOldSampleName();
+
+            // 检查R1和R2是否至少有一个有值
+            if ((R1Location == null || R1Location.isEmpty()) && (R2Location == null || R2Location.isEmpty())) {
+                continue; // 如果两个都为空，则跳过
+            }
+
+            String R1LocationPath = R1Location != null && !R1Location.isEmpty() ? getFilePath(R1Location, ROOT_UPLOAD_DIR) : "";
+            String R2LocationPath = R2Location != null && !R2Location.isEmpty() ? getFilePath(R2Location, ROOT_UPLOAD_DIR) : "";
+            String SampleID = sample.getSampleNo().toString();
+            String SampleName = sample.getSampleName();
+            String SampleGroup = sample.getSampleGroup();
+            String SampleGenus = sample.getSampleGenus();
+
+            Row row = sheet.createRow(rowNum++);
+            row.createCell(0).setCellValue(SampleID);
+            row.createCell(1).setCellValue(R1LocationPath);
+            row.createCell(2).setCellValue(R2LocationPath);
+            row.createCell(3).setCellValue(SampleName);
+            row.createCell(4).setCellValue(SampleGroup);
+            row.createCell(5).setCellValue(SampleGenus);
+        }
+
+        // 自动调整列宽
+        for (int i = 0; i < 2; i++) {
+            sheet.autoSizeColumn(i);
+        }
+
+        // 写入到文件
+        try (FileOutputStream fos = new FileOutputStream(filePath)) {
+            workbook.write(fos);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private static String getFilePath(String fileName, String rootDir) {
+        if (fileName != null && !fileName.isEmpty()) {
+            String date = fileName.substring(0, 8);
+            return rootDir + File.separator + date + File.separator + fileName;
+        }
+        return ""; // 返回空字符串，因为没有值
+    }
+}

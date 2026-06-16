@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('修改分析任务样本信息')" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-taskSample-edit" th:object="${sampleTaskRelation}">
+            <input name="sampleTaskNo" th:field="*{sampleTaskNo}" type="hidden">
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">子分析任务No：</label>
+                    <div class="col-sm-8">
+                        <input name="subAnalysisNo" th:field="*{subAnalysisNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本No：</label>
+                    <div class="col-sm-8">
+                        <input name="sampleNo" th:field="*{sampleNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">分析项目No：</label>
+                    <div class="col-sm-8">
+                        <input name="analysisNo" th:field="*{analysisNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本执行状态：</label>
+                    <div class="col-sm-8">
+                        <div class="radio-box" th:each="dict : ${@dict.getType('sample_run_status')}">
+                            <input type="radio" th:id="${'status_' + dict.dictCode}" name="status" th:value="${dict.dictValue}" th:field="*{status}">
+                            <label th:for="${'status_' + dict.dictCode}" th:text="${dict.dictLabel}"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">步骤：</label>
+                    <div class="col-sm-8">
+                        <input name="flowName" th:field="*{flowName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">流程：</label>
+                    <div class="col-sm-8">
+                        <input name="typeName" th:field="*{typeName}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">步骤No：</label>
+                    <div class="col-sm-8">
+                        <input name="flowNo" th:field="*{flowNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">流程No：</label>
+                    <div class="col-sm-8">
+                        <input name="typeNo" th:field="*{typeNo}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用1：</label>
+                    <div class="col-sm-8">
+                        <input name="back1" th:field="*{back1}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用2：</label>
+                    <div class="col-sm-8">
+                        <input name="back2" th:field="*{back2}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">备用3：</label>
+                    <div class="col-sm-8">
+                        <input name="back3" th:field="*{back3}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">步骤编码：</label>
+                    <div class="col-sm-8">
+                        <input name="flowCode" th:field="*{flowCode}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">流程编码：</label>
+                    <div class="col-sm-8">
+                        <input name="typeCode" th:field="*{typeCode}" class="form-control" type="text">
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var prefix = ctx + "view/taskSample";
+        $("#form-taskSample-edit").validate({
+            focusCleanup: true
+        });
+
+        function submitHandler() {
+            if ($.validate.form()) {
+                $.operate.save(prefix + "/edit", $('#form-taskSample-edit').serialize());
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.upload.uploadFiles.mapper.UploadedFilesMapper">
+    
+    <resultMap type="UploadedFiles" id="UploadedFilesResult">
+        <result property="id"    column="id"    />
+        <result property="fileName"    column="fileName"    />
+        <result property="originalFilename"    column="originalFilename"    />
+        <result property="filePath"    column="filePath"    />
+        <result property="uploadTime"    column="uploadTime"    />
+        <result property="fileType"    column="fileType"    />
+        <result property="sampleNo"    column="sampleNo"    />
+        <result property="sequencingNo"    column="sequencingNo"    />
+    </resultMap>
+
+    <sql id="selectUploadedFilesVo">
+        select id, fileName, originalFilename, filePath, uploadTime, fileType, sampleNo, sequencingNo from sys_uploaded_files
+    </sql>
+
+    <select id="selectUploadedFilesList" parameterType="UploadedFiles" resultMap="UploadedFilesResult">
+        <include refid="selectUploadedFilesVo"/>
+        <where>  
+            <if test="fileName != null  and fileName != ''"> and fileName like concat('%', #{fileName}, '%')</if>
+            <if test="originalFilename != null  and originalFilename != ''"> and originalFilename like concat('%', #{originalFilename}, '%')</if>
+            <if test="filePath != null  and filePath != ''"> and filePath = #{filePath}</if>
+            <if test="uploadTime != null "> and uploadTime = #{uploadTime}</if>
+            <if test="fileType != null  and fileType != ''"> and fileType = #{fileType}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="sequencingNo != null "> and sequencingNo = #{sequencingNo}</if>
+        </where>
+    </select>
+    
+    <select id="selectUploadedFilesById" parameterType="Long" resultMap="UploadedFilesResult">
+        <include refid="selectUploadedFilesVo"/>
+        where id = #{id}
+    </select>
+    
+    <select id="selectFileLocationByName" parameterType="String">
+        select filePath from sys_uploaded_files
+        where fileName = #{fileName}
+    </select>
+    
+    <select id="selectUploadedFilesBysampleNoR12">
+        select filePath from sys_uploaded_files
+        where sampleNo = #{sampleNo} and fileType = #{fileType}  and sequencingNo = #{sequencingNo}
+    </select>
+
+    <insert id="insertUploadedFiles" parameterType="UploadedFiles" useGeneratedKeys="true" keyProperty="id">
+        insert into sys_uploaded_files
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fileName != null">fileName,</if>
+            <if test="originalFilename != null">originalFilename,</if>
+            <if test="filePath != null">filePath,</if>
+            <if test="uploadTime != null">uploadTime,</if>
+            <if test="fileType != null">fileType,</if>
+            <if test="sampleNo != null">sampleNo,</if>
+            <if test="sequencingNo != null">sequencingNo,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fileName != null">#{fileName},</if>
+            <if test="originalFilename != null">#{originalFilename},</if>
+            <if test="filePath != null">#{filePath},</if>
+            <if test="uploadTime != null">#{uploadTime},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="sequencingNo != null">#{sequencingNo},</if>
+         </trim>
+    </insert>
+
+    <update id="updateUploadedFiles" parameterType="UploadedFiles">
+        update sys_uploaded_files
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fileName != null">fileName = #{fileName},</if>
+            <if test="originalFilename != null">originalFilename = #{originalFilename},</if>
+            <if test="filePath != null">filePath = #{filePath},</if>
+            <if test="uploadTime != null">uploadTime = #{uploadTime},</if>
+            <if test="fileType != null">fileType = #{fileType},</if>
+            <if test="sampleNo != null">sampleNo = #{sampleNo},</if>
+            <if test="sequencingNo != null">sequencingNo = #{sequencingNo},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteUploadedFilesById" parameterType="Long">
+        delete from sys_uploaded_files where id = #{id}
+    </delete>
+    
+    <delete id="deleteUploadedFilesBysampleNoR12">
+        delete from sys_uploaded_files 
+        where sampleNo = #{sampleNo} and fileType = #{fileType}  and sequencingNo = #{sequencingNo}
+    </delete>
+
+    <delete id="deleteUploadedFilesByIds" parameterType="String">
+        delete from sys_uploaded_files where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('修改系统流程')" />
+    <th:block th:include="include :: select2-css" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-pipelines-edit" th:object="${daPipelines}">
+            <input name="typeNo" th:field="*{typeNo}" type="hidden">
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">流程名：</label>
+                    <div class="col-sm-8">
+                        <input name="typeName" th:field="*{typeName}" class="form-control" type="text" required>
+                    </div>
+                </div>
+            </div>
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">备用1：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="back1" th:field="*{back1}" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">流程编码：</label>
+                    <div class="col-sm-8">
+                        <input name="back2" th:field="*{back2}" class="form-control" type="text" required>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">关联protocol：</label>
+                    <div class="col-sm-8">
+                        <select name="back3" class="form-control select2-multiple" th:with="type=${@dict.getType('experiment_sop')},
+                         selectedArray=${#strings.arraySplit(daPipelines.back3 ?: '', ',')}" multiple> 
+					        <option th:each="dict : ${type}" 
+					                th:text="${dict.dictLabel}" 
+					                th:value="${dict.dictValue}"
+					                th:selected="${#arrays.contains(selectedArray, #strings.toString(dict.dictValue))}">
+					        </option>
+                        </select>   
+                    </div>
+                </div>
+            </div>  
+</div>
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">备用3：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="back3" th:field="*{back3}" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">备用4：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="back4" th:field="*{back4}" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">备用5：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="back5" th:field="*{back5}" class="form-control" type="text"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+    <th:block th:include="include :: select2-js" />
+    <script th:inline="javascript">
+        var prefix = ctx + "system/pipelines";
+        $("#form-pipelines-edit").validate({
+            focusCleanup: true
+        });
+
+        function submitHandler() {
+            if ($.validate.form()) {
+                $.operate.save(prefix + "/edit", $('#form-pipelines-edit').serialize());
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" >
+<head>
+    <th:block th:include="include :: header('查看样本信息')" />
+</head>
+<body class="white-bg">
+    <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+        <form class="form-horizontal m" id="form-sampleItems-edit" th:object="${sampleItems}">
+            <input name="sampleNo" th:field="*{sampleNo}" type="hidden">
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本描述：</label>
+                    <div class="col-sm-8">
+                        <textarea name="sampleDescription" class="form-control" readonly="readonly">[[*{sampleDescription}]]</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本分组：</label>
+                    <div class="col-sm-8">
+                        <input name="sampleGroup" th:field="*{sampleGroup}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">样本种属：</label>
+                    <div class="col-sm-8">
+                        <input name="sampleGenus" th:field="*{sampleGenus}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">i7 INDEX NO：</label>
+                    <div class="col-sm-8">
+                        <input name="i7INDEXNO" th:field="*{i7INDEXNO}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">i7 INDEX Sequences：</label>
+                    <div class="col-sm-8">
+                        <input name="i7INDEXSequences" th:field="*{i7INDEXSequences}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">i5 INDEX NO：</label>
+                    <div class="col-sm-8">
+                        <input name="i5INDEXNO" th:field="*{i5INDEXNO}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">i5 INDEX Sequences：</label>
+                    <div class="col-sm-8">
+                        <input name="i5INDEXSequences" th:field="*{i5INDEXSequences}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">R1原始文件名：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="filename" th:field="*{filename}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">R1保存文件名：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="fileLocation" th:field="*{fileLocation}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">用户ID：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="userId" th:field="*{userId}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">部门ID：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="deptId" th:field="*{deptId}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">R2原始文件名：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="sampleFullname" th:field="*{sampleFullname}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">R2保存文件名：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="oldSampleName" th:field="*{oldSampleName}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">序号：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="orderNum" th:field="*{orderNum}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">样本简称：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="sampleName" th:field="*{sampleName}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">样本量：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="sampleNum" th:field="*{sampleNum}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+<!--             <div class="col-xs-12"> -->
+<!--                 <div class="form-group"> -->
+<!--                     <label class="col-sm-3 control-label">备注：</label> -->
+<!--                     <div class="col-sm-8"> -->
+<!--                         <input name="remark" th:field="*{remark}" class="form-control" type="text" readonly="readonly"> -->
+<!--                     </div> -->
+<!--                 </div> -->
+<!--             </div> -->
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">项目No：</label>
+                    <div class="col-sm-8">
+                        <input name="projectNo" th:field="*{projectNo}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">实验No：</label>
+                    <div class="col-sm-8">
+                        <input name="experimentNo" th:field="*{experimentNo}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+            <div class="col-xs-12">
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">测序No：</label>
+                    <div class="col-sm-8">
+                        <input name="sequencingNo" th:field="*{sequencingNo}" class="form-control" type="text" readonly="readonly">
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+    <th:block th:include="include :: footer" />
+</body>
+</html>

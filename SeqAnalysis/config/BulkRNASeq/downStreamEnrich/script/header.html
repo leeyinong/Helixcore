@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- 科学图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 响应式布局调整
+  function adjustMainMargin() {
+    const toc = document.getElementById('TOC');
+    if (!toc) return;
+
+    const tocWidth = toc.offsetWidth;
+    const mainContainer = document.querySelector('.main-container');
+
+    if (window.innerWidth > 1200) {
+      mainContainer.style.marginLeft = `${tocWidth}px`;
+      mainContainer.style.width = `calc(100% - ${tocWidth}px)`;
+    } else {
+      mainContainer.style.marginLeft = '0';
+      mainContainer.style.width = '100%';
+    }
+  }
+
+  // 初始化和响应调整
+  setTimeout(adjustMainMargin, 100);
+  window.addEventListener('resize', adjustMainMargin);
+
+  // 创建目录开关
+  const tocToggle = document.createElement('button');
+  tocToggle.id = 'toc-toggle';
+  tocToggle.innerHTML = '<i class="fas fa-bars"></i> 报告导航';
+  document.body.prepend(tocToggle);
+
+  // 安全ID生成
+  const generateSafeId = (text) => {
+    return text.toLowerCase()
+      .replace(/[^\w\u4e00-\u9fa5]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  };
+
+  // 目录生成
+  const allHeadings  = document.querySelectorAll('h1, h2');
+
+  let headings = [];
+  for (let i = 0; i < allHeadings.length; i++) {
+    // 如果是第一个h1，跳过
+    if (i === 0 && allHeadings[i].tagName === 'H1') {
+      continue;
+    }
+    headings.push(allHeadings[i]);
+  }
+
+  let currentH1 = null;
+  const toc = document.getElementById('TOC');
+  const tocList = document.createElement('ul');
+  toc.appendChild(tocList);
+
+  // 重置ID确保唯一性
+  headings.forEach((heading, index) => {
+    heading.id = `section-${index}-${generateSafeId(heading.textContent)}`;
+  });
+
+  // 处理标题
+  let firstH1 = true;
+
+  headings.forEach(heading => {
+    const safeId = heading.id;
+    const isH1 = heading.tagName === 'H1';
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = `#${safeId}`;
+    a.textContent = heading.textContent;
+
+    // H1标题处理
+    if (isH1) {
+      li.className = 'toc-h1';
+
+      // 添加折叠图标
+      const toggle = document.createElement('span');
+      toggle.className = 'toggle';
+      toggle.innerHTML = '▶';
+      li.appendChild(toggle);
+      li.appendChild(a);
+
+      // 创建H2容器
+      const subUl = document.createElement('ul');
+      subUl.className = 'toc-h2-container';
+      li.appendChild(subUl);
+
+      tocList.appendChild(li);
+      currentH1 = li;
+
+      // 设置第一个H1默认激活
+      if (firstH1) {
+        li.classList.add('active');
+        firstH1 = false;
+      }
+    }
+    // H2标题处理
+    else if (currentH1) {
+      li.className = 'toc-h2';
+      li.appendChild(a);
+
+      // 添加到当前H1容器
+      const container = currentH1.querySelector('.toc-h2-container');
+      if (container) {
+        container.appendChild(li);
+      }
+    }
+  });
+
+
+  document.getElementById('TOC').addEventListener('click', function(e) {
+    // 处理折叠图标点击
+    if (e.target.classList.contains('toggle')) {
+      const parentLi = e.target.closest('li.toc-h1');
+      if (parentLi) {
+        parentLi.classList.toggle('active');
+        e.stopPropagation();
+      }
+    }
+    // 修改点3：阻止H1链接冒泡干扰折叠功能
+    else if (e.target.parentElement.classList.contains('toc-h1') && e.target.tagName === 'A') {
+      e.preventDefault();
+      const targetId = e.target.getAttribute('href').substring(1);
+      const target = document.getElementById(targetId);
+
+      if (target) {
+        window.scrollTo({
+          top: target.offsetTop - 80,
+          behavior: 'smooth'
+        });
+
+        // 确保父H1已展开
+        const h1Item = e.target.closest('.toc-h1');
+        if (h1Item && !h1Item.classList.contains('active')) {
+          h1Item.classList.add('active');
+        }
+      }
+    }
+    // 处理H2链接点击
+    else if (e.target.classList.contains('toc-h2') || e.target.parentElement.classList.contains('toc-h2')) {
+      e.preventDefault();
+      const link = e.target.tagName === 'A' ? e.target : e.target.querySelector('a');
+      if (link) {
+        const targetId = link.getAttribute('href').substring(1);
+        const target = document.getElementById(targetId);
+
+        if (target) {
+          window.scrollTo({
+            top: target.offsetTop - 80,
+            behavior: 'smooth'
+          });
+        }
+      }
+    }
+  });
+
+  // 锚点跳转
+  function handleAnchorClick(e) {
+    e.preventDefault();
+    const targetId = this.getAttribute('href').substring(1);
+    const target = document.getElementById(targetId);
+
+    if (target) {
+      window.scrollTo({
+        top: target.offsetTop - 80,
+        behavior: 'smooth'
+      });
+
+      // 如果是H2，确保父H1已展开
+      if (target.tagName === 'H2' && currentH1) {
+        const h1Item = this.closest('.toc-h1');
+        if (h1Item && !h1Item.classList.contains('active')) {
+          h1Item.classList.add('active');
+        }
+      }
+    }
+  }
+
+  // 绑定点击事件
+  document.querySelectorAll('#TOC a').forEach(link => {
+    link.addEventListener('click', handleAnchorClick);
+  });
+
+  // 内容滚动追踪
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        const tocLink = document.querySelector(`#TOC a[href="#${id}"]`);
+
+        if (tocLink) {
+          // 更新高亮
+          document.querySelectorAll('#TOC .toc-active').forEach(el => {
+            el.classList.remove('toc-active');
+          });
+          tocLink.classList.add('toc-active');
+
+          // 如果是H2，展开父节点
+          if (entry.target.tagName === 'H2') {
+            const h1Item = tocLink.closest('.toc-h1');
+            if (h1Item && !h1Item.classList.contains('active')) {
+              h1Item.classList.add('active');
+            }
+          }
+        }
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '-50px 0px -50px 0px'
+  });
+
+  // 观察标题
+  document.querySelectorAll('h1, h2').forEach(heading => {
+    observer.observe(heading);
+  });
+
+  // 移动端目录切换
+  tocToggle.addEventListener('click', () => {
+    document.documentElement.classList.toggle('toc-visible');
+  });
+});
+</script>
+
+</head>
+<body>
+  <div id="TOC">
+  </div>
+  <div class="main-container">
+    <!-- 添加内容容器 -->
+    <article class="scientific-content">

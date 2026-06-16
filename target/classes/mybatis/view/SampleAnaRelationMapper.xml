@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.view.anaSample.mapper.SampleAnaRelationMapper">
+    
+    <resultMap type="SampleAnaRelation" id="SampleAnaRelationResult">
+        <result property="sampleAnaNo"    column="sampleAnaNo"    />
+        <result property="analysisNo"    column="analysisNo"    />
+        <result property="sampleNo"    column="sampleNo"    />
+        <result property="sampleSeqNo"    column="sampleSeqNo"    />
+        <result property="status"    column="status"    />
+        <result property="downGroup"    column="downGroup"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+        <result property="back3"    column="back3"    />
+        <result property="back4"    column="back4"    />
+    </resultMap>
+
+    <sql id="selectSampleAnaRelationVo">
+        select sampleAnaNo, analysisNo, sampleNo, sampleSeqNo, status, downGroup, back1, back2, back3, back4 from sample_ana_relation
+    </sql>
+
+    <select id="selectSampleAnaRelationList" parameterType="SampleAnaRelation" resultMap="SampleAnaRelationResult">
+        <include refid="selectSampleAnaRelationVo"/>
+        <where>  
+            <if test="analysisNo != null "> and analysisNo = #{analysisNo}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="sampleSeqNo != null "> and sampleSeqNo = #{sampleSeqNo}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="downGroup != null  and downGroup != ''"> and downGroup = #{downGroup}</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+            <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if>
+            <if test="back3 != null  and back3 != ''"> and back3 = #{back3}</if>
+            <if test="back4 != null  and back4 != ''"> and back4 = #{back4}</if>
+        </where>
+    </select>
+    
+    <select id="selectSampleAnaRelationBySampleAnaNo" parameterType="Long" resultMap="SampleAnaRelationResult">
+        <include refid="selectSampleAnaRelationVo"/>
+        where sampleAnaNo = #{sampleAnaNo}
+    </select>
+
+	<select id="selectDownGroupBySampleAnaNoAndAnalysisNo" resultType="java.lang.String">
+	    SELECT downGroup 
+	    FROM sample_ana_relation 
+	    WHERE sampleSeqNo = #{sampleSeqNo} 
+	    AND analysisNo = #{analysisNo}
+	</select>
+	    
+    <select id="findByAnalysisNoAndExcludeFalse" parameterType="Long" resultMap="SampleAnaRelationResult">
+        <include refid="selectSampleAnaRelationVo"/>
+        where analysisNo = #{analysisNo} and back1 = 'false'
+    </select>
+
+    <insert id="insertSampleAnaRelation" parameterType="SampleAnaRelation" useGeneratedKeys="true" keyProperty="sampleAnaNo">
+        insert into sample_ana_relation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="analysisNo != null">analysisNo,</if>
+            <if test="sampleNo != null">sampleNo,</if>
+            <if test="sampleSeqNo != null">sampleSeqNo,</if>
+            <if test="status != null">status,</if>
+            <if test="downGroup != null">downGroup,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+            <if test="back3 != null">back3,</if>
+            <if test="back4 != null">back4,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="analysisNo != null">#{analysisNo},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="sampleSeqNo != null">#{sampleSeqNo},</if>
+            <if test="status != null">#{status},</if>
+            <if test="downGroup != null">#{downGroup},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+            <if test="back3 != null">#{back3},</if>
+            <if test="back4 != null">#{back4},</if>
+         </trim>
+    </insert>
+
+    <update id="updateSampleAnaRelation" parameterType="SampleAnaRelation">
+        update sample_ana_relation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="analysisNo != null">analysisNo = #{analysisNo},</if>
+            <if test="sampleNo != null">sampleNo = #{sampleNo},</if>
+            <if test="sampleSeqNo != null">sampleNo = #{sampleSeqNo},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="downGroup != null">downGroup = #{downGroup},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+            <if test="back3 != null">back3 = #{back3},</if>
+            <if test="back4 != null">back4 = #{back4},</if>
+        </trim>
+        where sampleAnaNo = #{sampleAnaNo}
+    </update>
+
+    <delete id="deleteSampleAnaRelationBySampleAnaNo" parameterType="Long">
+        delete from sample_ana_relation where sampleAnaNo = #{sampleAnaNo}
+    </delete>
+
+    <delete id="deleteSampleAnaRelationBySampleAnaNos" parameterType="String">
+        delete from sample_ana_relation where sampleAnaNo in 
+        <foreach item="sampleAnaNo" collection="array" open="(" separator="," close=")">
+            #{sampleAnaNo}
+        </foreach>
+    </delete>
+    
+	<update id="updateSampleExcludeByBatch">
+	    UPDATE sample_ana_relation
+	    SET back1 = #{exclude}
+	    WHERE sampleSeqNo IN
+	    <foreach collection="sampleSeqNos" item="sampleSeqNo" 
+	             open="(" separator="," close=")">
+	        #{sampleSeqNo}
+	    </foreach>
+	    <if test="analysisNo != null and analysisNo != ''">
+	      AND analysisNo = #{analysisNo}
+	    </if>
+	</update>   
+	
+	<update id="updateDownGroupByBatch">
+	    UPDATE sample_ana_relation
+	    SET downGroup = #{groupName}
+	    WHERE sampleSeqNo IN
+	    <foreach collection="sampleSeqNos" item="sampleSeqNo" 
+	             open="(" separator="," close=")">
+	        #{sampleSeqNo}
+	    </foreach>
+	    <if test="analysisNo != null and analysisNo != ''">
+	      AND analysisNo = #{analysisNo}
+	    </if>
+	</update>    
+
+</mapper>

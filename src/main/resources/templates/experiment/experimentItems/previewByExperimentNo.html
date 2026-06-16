@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('项目样本详情表')" />
+    <th:block th:include="include :: bootstrap-fileinput-css" />
+    <th:block th:include="include :: datetimepicker-css" />
+    <link href="../static/css/detail.css" th:href="@{/css/detail.css}" rel="stylesheet"/>
+</head>
+<body class="signin article-content">
+    <div class="sidebar-collapse">
+        <h2 align="center">样本信息表</h2>
+        <div class="row">
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a th:if="${archivedBack1 ne '1'}" class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()">
+                    <i class="fa fa-remove"></i> 删除
+                </a>
+            </div>        
+            <div class="col-sm-12">
+                <div class="col-sm-12 select-table table-striped">
+                    <table id="bootstrap-table2"></table>
+                </div>
+            </div>
+        </div>
+    </div>
+        
+<th:block th:include="include :: footer" />
+<th:block th:include="include :: bootstrap-fileinput-js" />
+<script th:inline="javascript">
+	var editFlag = [[${@permission.hasPermi('sample:sampleItems:edit')}]];
+	var removeFlag = [[${@permission.hasPermi('sample:sampleItems:remove')}]];
+	var prefix = ctx + "sample/sampleItems";
+	var prefix1 = ctx + "experiment/experimentItems";
+	var backDatas = [[${@dict.getType('experiment_type')}]];
+	var SOPDatas = [[${@dict.getType('experiment_sop')}]];
+   $(function() {
+           var options  = {
+        		id: "bootstrap-table2",
+				method: 'GET', // 强制使用 GET 请求
+				url: prefix1 + "/ajaxpreviewByExperimentNo", // 动态数据接口
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+			    queryParams: function(params) { 
+			        return $.extend({}, params, {
+	                    pageSize: params.limit,
+	                    pageNum: (params.offset / params.limit) + 1,
+	                    experimentNo: [[${experimentNo11}]] 
+			        });
+			    }, 
+		        showSearch: false,
+                showRefresh: false,
+                showToggle: false,
+                showColumns: false,
+		        columns: [{
+		            checkbox: true
+		        },
+                {
+                    field: 'sampleNo',
+                    title: 'id',
+                    visible: false
+                },
+                {
+                    field: 'experimentName',
+                    title: '实验名称'
+                },
+                {
+                    field: 'experimentDate',
+                    title: '实验时间'
+                },
+                {
+                    field: 'back',
+                    title: '实验类型',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(backDatas, value);
+                     }
+                },
+                {
+                    field: 'contributors',
+                    title: '实验人员',
+                    visible: false
+                },
+                {
+                    field: 'summary',
+                    title: '实验总结'
+                },
+                {
+                    field: 'sop',
+                    title: 'SOP',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(SOPDatas, value);
+                    }
+                },
+                {
+                    field: 'sampleName',
+                    title: '样本名称'
+                },
+                {
+                    field: 'sampleDescription',
+                    title: '样本描述'
+                },
+                {
+                    field: 'sampleGroup',
+                    title: '样本分组'
+                },
+                {
+                    field: 'sampleGenus',
+                    title: '样本种属'
+                },
+                {
+                    field: 'i7INDEXNO',
+                    title: 'i7 INDEX NO'
+                },
+                {
+                    field: 'i7INDEXSequences',
+                    title: 'i7 INDEX Sequences',
+                    visible: false
+                },
+                {
+                    field: 'i5INDEXNO',
+                    title: 'i5 INDEX NO'
+                },
+                {
+                    field: 'i5INDEXSequences',
+                    title: 'i5 INDEX Sequences',
+                    visible: false
+                },
+                {
+                    field: 'filename',
+                    title: '对应文件',
+                    visible: false
+                },
+                {
+                    field: 'fileLocation',
+                    title: '文件存放位置',
+                    visible: false
+                },           
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        // 检查 orderNum 是否为 1
+                        var orderNum = row.orderNum;
+                        var showEditAndDelete = orderNum !== 1;
+                        if (showEditAndDelete) {
+//                         actions.push('<a class="btn btn-success btn-xs" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.sampleNo + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+//                         actions.push('<a class="btn btn-danger btn-xs" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.sampleNo + '\')"><i class="fa fa-remove"></i>删除</a> ');
+    			            actions.push('<a class="btn btn-success btn-xs" href="javascript:void(0)" ' +
+    				                'onclick="$.operate.edit(\'' + row.sampleNo + '\', { ' +
+    				                    'success: function() { ' +
+    				                        '$(\'#bootstrap-table2\').bootstrapTable(\'refresh\');' +
+    				                    '}' +
+    				                '})">' +
+    				                '<i class="fa fa-edit"></i>编辑</a> ');
+    	                        actions.push('<a class="btn btn-danger btn-xs" href="javascript:void(0)" ' +
+    	                                'onclick="$.operate.remove(\'' + row.sampleNo + '\', { ' +
+    	                                    'success: function() { ' +
+    	                                        '$(\'#bootstrap-table2\').bootstrapTable(\'refresh\');' +
+    	                                    '}' +
+    	                                '})">' +
+    	                                '<i class="fa fa-remove"></i>删除</a> ');
+                        }
+                        actions.push('<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="listBySampleNo(\'' + row.sampleNo + '\')"><i class="fa fa-search"></i>查看</a> ');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+   });
+   
+	/*查看样本信息*/
+	function listBySampleNo(sampleNo) {
+	    var url = prefix + '/listBySampleNo/' + sampleNo;
+	    $.modal.open("查看样本详情", url);
+	}
+        </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.experiment.experimentItems.mapper.ExperimentItemsMapper">
+    
+    <resultMap type="ExperimentItems" id="ExperimentItemsResult">
+        <result property="experimentNo"    column="experimentNo"    />
+        <result property="projectNo"    column="projectNo"    />
+        <result property="experimentName"    column="experimentName"    />
+        <result property="experimentDate"    column="experimentDate"    />
+        <result property="contributors"    column="contributors"    />
+        <result property="summary"    column="summary"    />
+        <result property="SOP"    column="SOP"    />
+        <result property="userId"    column="user_id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="back"    column="back"    />
+        <result property="back1"    column="back1"    />
+    </resultMap>
+
+    <sql id="selectExperimentItemsVo">
+        select experimentNo, projectNo, experimentName, experimentDate, contributors, summary, SOP, user_id, dept_id, back, back1 from experiment_items
+    </sql>
+
+    <select id="selectExperimentItemsList" parameterType="ExperimentItems" resultMap="ExperimentItemsResult">
+        <include refid="selectExperimentItemsVo"/>
+        <where>  
+            <if test="projectNo != null "> and projectNo = #{projectNo}</if>
+            <if test="experimentName != null  and experimentName != ''"> and experimentName like concat('%', #{experimentName}, '%')</if>
+            <if test="experimentDate != null "> and experimentDate = #{experimentDate}</if>
+            <if test="contributors != null  and contributors != ''"> and contributors = #{contributors}</if>
+            <if test="summary != null  and summary != ''"> and summary = #{summary}</if>
+            <if test="SOP != null  and SOP != ''"> and SOP = #{SOP}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="deptId != null "> and dept_id = #{deptId}</if>
+            <if test="back != null  and back != ''"> and back = #{back}</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+        </where>
+    </select>
+    
+    <select id="selectExperimentItemsByExperimentNo" parameterType="Long" resultMap="ExperimentItemsResult">
+        <include refid="selectExperimentItemsVo"/>
+        where experimentNo = #{experimentNo}
+    </select>
+    
+    <select id="selectExperimentItemsByProjectNo" parameterType="Long" resultMap="ExperimentItemsResult">
+        <include refid="selectExperimentItemsVo"/>
+        where projectNo = #{projectNo}
+    </select>
+
+    <insert id="insertExperimentItems" parameterType="ExperimentItems" useGeneratedKeys="true" keyProperty="experimentNo">
+        insert into experiment_items
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null">projectNo,</if>
+            <if test="experimentName != null">experimentName,</if>
+            <if test="experimentDate != null">experimentDate,</if>
+            <if test="contributors != null">contributors,</if>
+            <if test="summary != null">summary,</if>
+            <if test="SOP != null">SOP,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="back != null">back,</if>
+            <if test="back1 != null">back1,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="projectNo != null">#{projectNo},</if>
+            <if test="experimentName != null">#{experimentName},</if>
+            <if test="experimentDate != null">#{experimentDate},</if>
+            <if test="contributors != null">#{contributors},</if>
+            <if test="summary != null">#{summary},</if>
+            <if test="SOP != null">#{SOP},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="back != null">#{back},</if>
+            <if test="back1 != null">#{back1},</if>
+         </trim>
+    </insert>
+
+    <update id="updateExperimentItems" parameterType="ExperimentItems">
+        update experiment_items
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="projectNo != null">projectNo = #{projectNo},</if>
+            <if test="experimentName != null">experimentName = #{experimentName},</if>
+            <if test="experimentDate != null">experimentDate = #{experimentDate},</if>
+            <if test="contributors != null">contributors = #{contributors},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="SOP != null">SOP = #{SOP},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="back != null">back = #{back},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+        </trim>
+        where experimentNo = #{experimentNo}
+    </update>
+
+    <update id="updateExperimentBack1ByNo" parameterType="SampleItems">
+          update experiment_items
+          set back1 = 1
+          where experimentNo = #{experimentNo}
+    </update>
+    
+    <update id="updateExperimentBack1ByNo0" parameterType="SampleItems">
+          update experiment_items
+          set back1 = 0
+          where experimentNo = #{experimentNo}
+    </update>
+    
+    <delete id="deleteExperimentItemsByExperimentNo" parameterType="Long">
+        delete from experiment_items where experimentNo = #{experimentNo}
+    </delete>
+
+    <delete id="deleteExperimentItemsByExperimentNos" parameterType="String">
+        delete from experiment_items where experimentNo in 
+        <foreach item="experimentNo" collection="array" open="(" separator="," close=")">
+            #{experimentNo}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,695 @@
+---
+title: "Basic Post-QC for RNA Sequencing Data"
+params:
+  output_dir: ""
+  download_dir: ""
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  html_document:
+    template: null
+    toc: false
+    toc_depth: 2
+    toc_float: false
+    theme: null
+    highlight: tango
+    css: styles.css
+    includes:
+      in_header: header.html
+      in_footer: footer.html
+    md_extensions: +raw_attribute
+---
+<br>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(ggplot2)
+library(knitr)
+library(tidyr)
+library(dplyr)
+library(plotly)
+
+fn_dir    <- params$output_dir
+report_dir <- params$download_dir
+fn_sp    <- file.path(fn_dir,"samples_full.csv")
+
+sp_info <- read.csv(
+  fn_sp, 
+  fileEncoding = "UTF-8",
+  sep = ","
+)
+dir_list <- file.path(fn_dir, sp_info$SampleID)
+```
+<br>
+  
+
+# General Statistics
+
+
+```{r SampleInformation}
+fns <- file.path(dir_list,"mapping_info.csv")
+df <- NULL
+for (i in seq_along(fns)) {
+  fn <- fns[i]
+  p <- read.csv(fn)
+  p$Sample <- sp_info$SampleName[i]
+  p <- p[, c(ncol(p), 1:(ncol(p)-1))] 
+  df <- rbind(df, p)
+}
+
+  table1 <- df[, c(1, 2, 5, 9, 14)]   
+  table1[[3]] <- sprintf("%.2f%%", table1[[3]])
+#  table1[[6]] <- sprintf("%.2f%%", table1[[6]] * 100)
+#  table1[[7]] <- sprintf("%.2f%%", table1[[7]] * 100)
+  table2 <- df[, c(1:5)]
+  table2[[5]] <- sprintf("%.2f%%", table2[[5]])
+
+kable(
+  table1
+)
+
+table3 <- df[, c(1, 17, 18, 19)] 
+table3[[2]] <- sprintf("%.2f%%", table3[[2]]) 
+table3[[3]] <- sprintf("%.2f%%", table3[[3]]) 
+table3[[4]] <- sprintf("%.2f%%", table3[[4]]) 
+  
+table4 <- df[, c(1, 20, 6, 7, 21, 24)] 
+table4[[3]] <- sprintf("%.2f%%", table4[[3]] * 100) 
+table4[[4]] <- sprintf("%.2f%%", table4[[4]] * 100) 
+table4[[5]] <- sprintf("%.2f%%", table4[[5]] * 100) 
+table4[[6]] <- sprintf("%.2f%%", table4[[6]] * 100)   
+  
+  
+table5 <- df[, c(1, 8, 9, 13, 14)]
+```
+
+<br>
+  
+# Statistics of mapped reads
+  
+## Mapped Reads Statistics
+
+```{r Mapped_Reads_Statistics, fig.width=8, fig.height=6}
+kable(
+  table2
+)
+```
+<div class="note">
+Data source: star result ---- Log.final.out<br>
+reads_input: Number of input reads<br>
+reads_umapped: Uniquely mapped reads number<br>
+reads_mmapped: Number of reads mapped to multiple loci<br>
+mapped_percent: (Uniquely mapped reads %) + (Number of reads mapped to multiple loci %)
+</div>
+<br>  
+  
+  
+## The ratio of mapped reads
+
+```{r Alignment_Rate}
+
+n_samples <- nrow(unique(df$Sample))
+bar_width <- max(0.1, min(0.8, 10 / n_samples))
+
+df_plot_alignment <- df %>%
+  mutate(
+    Sample = factor(Sample, levels = unique(Sample)),
+    mapped_percent = mapped_percent / 100
+  ) %>%
+  select(Sample, mapped_percent)
+
+ggplot(df_plot_alignment, aes(x = Sample, y = mapped_percent)) +
+  geom_col(
+    fill = "#18bc9c",  
+    width = bar_width
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(),  # y轴显示百分比格式
+    limits = c(0, 1),   # 动态设置纵轴上限
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    x = "",
+    y = "ratio"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    panel.grid.major.x = element_blank()
+  )
+
+```
+<br>
+<div class="note">
+Data source: star result ---- Log.final.out
+</div>
+
+<br>
+
+## Uniquely and multiple mapped reads
+  
+```{r Uniquely_mapped}
+
+n_samples <- nrow(unique(df$Sample))
+bar_width <- max(0.1, min(0.8, 10 / n_samples))
+
+df_plot <- df %>%
+  mutate(
+    Sample = factor(Sample, levels = unique(Sample)),  
+    unique_percent = unique_percent / 100,           
+    multi_percent = multi_percent / 100
+  ) %>%
+  select(Sample, unique_percent, multi_percent)
+
+
+df_plot_long <- df_plot %>%
+  pivot_longer(
+    cols = -Sample,
+    names_to = "Category",
+    values_to = "Percentage"
+  ) %>%
+  mutate(
+    Category = factor(Category, 
+                     levels = c("unique_percent", "multi_percent"),
+                     labels = c("UniquelyMapped", "MultipleMapped")) 
+  )
+
+
+ggplot(df_plot_long, aes(x = Sample, y = Percentage, fill = Category)) +
+  geom_col(width = bar_width, position = position_dodge(0.8),alpha = 0.9) +
+  scale_fill_manual(
+    values = c("#2c3e50", "#e67e22")                 
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(),       
+    expand = expansion(mult = c(0, 0.15))    
+  ) +
+  labs(
+    x = "",
+    y = "ratio"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    panel.grid.major.x = element_blank(),
+    legend.position = "top"
+  )
+
+```
+<br>
+<div class="note">
+Data source: star result ---- Log.final.out
+</div>
+<br>
+
+## Reads Distribution in Genomic Regions
+Calculate how mapped reads were distributed over genome feature (like CDS exon, 5’UTR exon, 3’ UTR exon, Intron, Intergenic regions). When genome features are overlapped (e.g. a region could be annotated as both exon and intron by two different transcripts) , they are prioritize as: CDS exons > UTR exons > Introns > Intergenic regions, for example, if a read was mapped to both CDS exon and intron, it will be assigned to CDS exons.
+
+```{r read_distribution, fig.width=11, fig.height=4+2*length(fns)/5}
+
+## 2.1 测序reads基因组分布
+fns <- file.path(dir_list, "read_distribution.csv")
+df_all <- NULL
+
+required_groups <- c(
+  "3'UTR_Exons", "5'UTR_Exons", "CDS_Exons", "Introns",
+  "TES_down_1kb", "TES_down_1kb-5kb", "TES_down_5kb-10kb",
+  "TSS_up_1kb", "TSS_up_1kb-5kb", "TSS_up_5kb-10kb",
+  "Other_intergenic"
+)
+
+for (i in seq_along(fns)) {
+
+  df5 <- read.csv(fns[i])
+  original_df <- df5
+  
+  tes_sizes <- c("1kb", "5kb", "10kb")
+  for (j in 2:length(tes_sizes)) {
+    current_size <- tes_sizes[j]
+    prev_size <- tes_sizes[j-1]
+    
+    # 在原始数据中定位行
+    current_row <- which(df5$Group == paste0("TES_down_", current_size))
+    prev_row <- which(original_df$Group == paste0("TES_down_", prev_size))
+    
+    if (length(current_row) > 0 && length(prev_row) > 0) {
+      # 使用原始数据的值计算
+      original_current <- original_df$Tag_count[current_row]
+      original_prev <- original_df$Tag_count[prev_row]
+      
+      # 更新处理后的数据
+      df5$Tag_count[current_row] <- original_current - original_prev
+      df5$Group[current_row] <- paste0("TES_down_", prev_size, "-", current_size)
+    }
+  }
+
+  # 处理TSS_up区域（同样逻辑）
+  tss_sizes <- c("1kb", "5kb", "10kb")
+  for (j in 2:length(tss_sizes)) {
+    current_size <- tss_sizes[j]
+    prev_size <- tss_sizes[j-1]
+    
+    current_row <- which(df5$Group == paste0("TSS_up_", current_size))
+    prev_row <- which(original_df$Group == paste0("TSS_up_", prev_size))
+    
+    if (length(current_row) > 0 && length(prev_row) > 0) {
+      df5$Tag_count[current_row] <- original_df$Tag_count[current_row] - original_df$Tag_count[prev_row]
+      df5$Group[current_row] <- paste0("TSS_up_", prev_size, "-", current_size)
+    }
+  }
+
+  missing_groups <- setdiff(required_groups, df5$Group)
+  if (length(missing_groups) > 0) {
+    df5 <- rbind(df5, data.frame(
+      Group = missing_groups,
+      Total_bases = 0,
+      Tag_count = 0,
+      Tags.Kb = 0
+    ))
+  }
+
+  total_tags <- sum(df5$Tag_count)
+  if (total_tags > 0) {
+    df5$tag_ratio <- df5$Tag_count / total_tags * 100
+  } else {
+    df5$tag_ratio <- 0
+  }
+  # 计算比例
+  sample_name <- if(i <= length(sp_info$SampleName)) {
+    sp_info$SampleName[i]
+  } else {
+    paste0("Sample_", i)
+  }
+  df5$sample <- sample_name
+  
+  df_all <- rbind(df_all, df5)
+}
+
+df_all$Group <- factor(df_all$Group, levels = rev(required_groups))
+
+color_mapping <- c(
+  "3'UTR_Exons" = "#ccebc5",
+  "5'UTR_Exons" = "#b3e2cd",
+  "CDS_Exons" = "#2ca25f",
+  "Introns" = "#8c96c6",
+  "TES_down_1kb" = "#66c2a5",
+  "TES_down_1kb-5kb" = "#41b6c4",
+  "TES_down_5kb-10kb" = "#225ea8",
+  "TSS_up_1kb" = "#fdae6b",
+  "TSS_up_1kb-5kb" = "#fd8d3c",
+  "TSS_up_5kb-10kb" = "#d94801",
+  "Other_intergenic" = "#CCCCCC"
+)
+
+# 提取TSS/TES相关组别的数据
+tss_tes_groups <- c(
+  "TES_down_1kb", "TES_down_1kb-5kb", "TES_down_5kb-10kb",
+  "TSS_up_1kb", "TSS_up_1kb-5kb", "TSS_up_5kb-10kb"
+)
+
+df_tss_tes <- df_all %>% 
+  filter(Group %in% tss_tes_groups)
+
+tss_tes_legend_items <- intersect(names(color_mapping), tss_tes_groups)
+
+p_tss_tes <- ggplot(df_tss_tes, aes(x = sample, y = tag_ratio, fill = Group,
+                                    text = paste(Group, "\n", round(tag_ratio, 1), "%"))) +
+  geom_col(width = 0.8) +
+  coord_flip() +  # 关键修改：添加coord_flip()实现水平条状图
+    scale_fill_manual(values = color_mapping,
+                    breaks = tss_tes_legend_items,
+                    drop = FALSE)  +
+  labs(x = "", y = "B . Tag Count Ratio (%)") +
+  theme_minimal() +
+  theme(
+    legend.position = "right",
+    legend.key.size = unit(0.4, "cm"),
+    axis.text.y = element_text(face = "bold"),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.x = element_blank()
+  ) +
+  guides(fill = guide_legend(ncol = 1))
+
+interactive_tss_tes <- ggplotly(p_tss_tes, tooltip = "text", height = (2 + length(fns)/5) * 100) %>%
+  layout(
+    legend = list(orientation = "v", x = 1.05, y = 0.5),
+    margin = list(r = 200),
+    xaxis = list(title = list(standoff = 15)),
+    yaxis = list(autorange = "reversed")
+  )
+
+p <- ggplot(df_all, aes(x = sample, y = tag_ratio, fill = Group,
+                       text = paste(Group, "\n", round(tag_ratio, 1), "%"))) +
+  geom_col(width = 0.8) +
+  coord_flip() +
+  scale_fill_manual(values = color_mapping) +
+  labs(x = "", y = "A . Tag Count Ratio (%)") +
+  theme_minimal() +
+  theme(
+    legend.position = "right",
+    legend.key.size = unit(0.4, "cm"),
+    axis.text.y = element_text(face = "bold"),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor.x = element_blank()
+  ) +
+  guides(fill = guide_legend(ncol = 1))
+
+# 转换为交互式图表并优化布局
+interactive_plot <- ggplotly(p, height = (2 + length(fns)/5) * 100) %>%
+  layout(
+    legend = list(orientation = "v", x = 1.05, y = 0.5),
+    margin = list(r = 200),
+    xaxis = list(title = list(standoff = 15)),
+    yaxis = list(autorange = "reversed")
+  )
+
+
+interactive_plot
+interactive_tss_tes
+
+```
+<br>
+<div class="note">
+Data source: star result ----BAM(RSeQC read_distribution.py)<br>
+RSeQC read distribution. This module will calculate how mapped reads were distributed over genome feature (like CDS exon,
+5’UTR exon, 3’ UTR exon, Intron, Intergenic regions). Distribution of all features (A). Distribution of low frequency features (B).
+</div>
+<br>
+  
+
+## Splicing annotation
+
+
+Compare detected splice junctions to reference gene model. splicing annotation is performed in two levels: splice event level and splice junction level.
+
+splice read: An RNA read, especially long read, can be spliced more than once, therefore, 100 spliced reads can produce >= 100 splicing events.
+
+splice junction: multiple splicing events spanning the same intron can be consolidated into one splicing junction.
+
+```{r splice_info, fig.width=10, fig.height=2+length(fns)/5}
+##### 剪切位点分析
+
+fns <- file.path(dir_list,"splice_info.csv")
+df_evn <- NULL
+df_jnc <- NULL
+for(i in 1:length(fns)){
+  fn  <- fns[i]
+  df0 <- read.csv(fn)
+  df6  <- df0[c(2,4,3),]
+  df6$ratio <- df6$Number / sum(df6$Number) * 100
+  df6$sample <- sp_info$SampleName[i]
+  df_evn <- rbind(df_evn,df6)
+  
+  df7  <- df0[c(7,9,8),]
+  df7$ratio <- df7$Number / sum(df7$Number) * 100
+  df7$sample <- sp_info$SampleName[i]
+  df_jnc <- rbind(df_jnc,df7)
+}
+
+df_evn$Group <- factor(df_evn$Group,levels = c("Partial Novel Splicing Events","Novel Splicing Events","Known Splicing Events"))
+
+p <- ggplot(df_evn, aes(x=sample, y = ratio, fill = Group)) +
+  geom_bar(stat = "identity", position = "stack") +
+  coord_flip() +
+  guides(fill = guide_legend(reverse = TRUE)) +
+  theme_minimal() +
+  theme(legend.position = "top") +
+  labs(x="", y = "Ratio (%)") 
+#ggsave(file.path(fn_dir,"splice_event.pdf"),plot=p, units = "in",width=8,height=2+length(fns)/5)
+p
+
+df_jnc$Group <- factor(df_jnc$Group,levels = c("Partial Novel Splicing Junctions","Novel Splicing Junctions","Known Splicing Junctions"))
+p <- ggplot(df_jnc, aes(x=sample, y = ratio, fill = Group)) +
+  geom_bar(stat = "identity", position = "stack") +
+  coord_flip() +
+  guides(fill = guide_legend(reverse = TRUE)) +
+  theme_minimal() +
+  theme(legend.position = "top") +
+  labs(x="", y = "Ratio (%)") 
+#ggsave(file.path(fn_dir,"splice_junction.pdf"),plot=p, units = "in",width=8,height=2+length(fns)/5)
+p
+```
+<br>
+<div class="note">
+Data source: star result ----BAM(RSeQC junction_annotation.py)<br>
+
+1.Known Junctions: Validation of known splicing event reliability, supporting fundamental expression analysis.
+Interpretation:Elevated proportions indicate strong concordance between sequencing data and established gene models, signifying minimal technical variability.
+
+2.Partial Novel Junctions: Suggestive of alternative splicing events or novel exon boundaries, reflecting current annotation limitations.
+Interpretation:Indicates biological complexity beyond reference annotations, warranting investigation of context-specific isoform regulation.
+
+3.Novel Junctions: Potentially represent unannotated genes or fusion transcripts, requiring technical artifact exclusion.
+Interpretation:Highlights putative biological novelty necessitating orthogonal validation to discriminate true signals from technical artifacts (e.g., PCR recombination, sequencing errors).
+
+4.Non-Known Junction Enrichment: Elevated proportions of non-canonical splicing events.
+Interpretation:May indicate:Tissue-specific regulatory complexity (e.g., oncogenic programs in neoplasia)
+Technical confounding factors (rRNA contamination, adapter dimer artifacts, or library preparation anomalies)
+Evolutionary divergence from reference genomes
+</div>
+<br>
+
+## Inner distance between read pairs
+
+Calculate the inner distance (or insert size) between two paired RNA reads.
+  
+```{r inner_distance, fig.width=8, fig.height=6}
+fns <- file.path(dir_list,"inner_distance.csv")
+df4 <- NULL
+for(i in 1:length(fns)){
+  fn <- fns[i]
+  p  <- read.csv(fn)
+  p  <- data.frame(x = rep(p$distance,times=p$freq))
+  p$Sample <- sp_info$SampleName[i]
+  df4 <- rbind(df4,p)
+}
+
+p <- ggplot(df4,aes(x=x,color = Sample))+
+  geom_density(linewidth = 0.5) +
+  geom_density() + theme_minimal()+
+  theme(legend.position = "top") +
+  xlab("Inner distance (bp)") + ylab("Density")
+p
+
+
+```
+<br>
+<div class="note">
+Data source: star result ----BAM(RSeQC inner_distance.py)
+</div>
+<br>
+  
+```{r aaa}
+##inner distance
+
+#  Calculate the distributions of inserted nucleotides across reads.
+#
+#  ```{ r insertion_profile, fig.width=8, fig.height=6 }
+#
+#  ## 1.2 插入片段长度分布分析
+#  fns <- file.path(dir_list,"insertion_profile.csv")
+#  df2 <- NULL
+#  for(i in 1:length(fns)){
+#  fn <- fns[i]
+#  p  <- read.csv(fn)
+#  p$Sample <- sp_info$SampleName[i]
+#  df2 <- rbind(df2,p)
+#  }
+#
+#  if(sp_info$sequencingType[1] == "PAIRED"){
+#  colnames(df2) <- c("Read","Position","Insert_count","Insert_ratio","Sample")
+#  df3 <- df2[df2$Read==1,]
+#
+#  ggplot(df3,aes(x=Position,y=Insert_ratio,color=Sample)) +
+#  geom_line(linewidth=0.5) + theme_classic()+
+#  xlab("Position of read (read 1)") + ylab("Insertion (%)")
+#
+#  #  ggsave(file.path(fn_dir,"insertion_profile1.pdf"),plot=p, units = "in",width=8,height=6)
+#}else{
+#  colnames(df2) <- c("Position","Insert_count","Insert_ratio","Sample")
+#  p <- ggplot(df2,aes(x=Position,y=Insert_ratio,color=Sample)) +
+#  geom_line(linewidth=0.5) + theme_classic()+
+#  xlab("Position of read") + ylab("Insertion (%)")
+#  #  ggsave(file.path(fn_dir,"insertion_profile.pdf"),plot=p, units = "in",width=8,height=6)
+#  p
+#  }
+#  ```
+#  ```{r insertion_profile1, fig.width=8, fig.height=6}
+#  if(sp_info$sequencingType[1] == "PAIRED"){
+#  df3 <- df2[df2$Read==2,]
+#  ggplot(df3,aes(x=Position,y=Insert_ratio,color=Sample)) +
+#  geom_line(linewidth=0.5) + theme_classic()+
+#  xlab("Position of read (read 2)") + ylab("Insertion (%)")
+#  #  ggsave(file.path(fn_dir,"insertion_profile2.pdf"),plot=p, units = "in",width=8,height=6)
+#  }
+#  ```
+#  <br>
+```
+<br>
+
+# Analysis of unmapped reads
+
+## Unmapped Reads Statistics
+
+```{r table3, fig.width=8, fig.height=6}
+kable(
+  table3
+)
+```
+<br>
+<div class="note">
+Data source: star result ---- Log.final.out
+</div>
+<br>  
+
+## Top overrepresented sequences in ummapped reads
+
+
+Top overrepresented unmapped sequences identified across all samples. The table shows 30 most overrepresented sequences across all samples.
+```{r unmaping}
+####RNA构库实验质量分析
+###高频Unmapping序列
+
+fns <- file.path(dir_list,"unmaping_overrepresented_sequences.csv")
+df1 <- NULL
+for(i in seq_along(fns)){
+  fn <- fns[i]
+  if (!file.exists(fn)) {
+    message("文件不存在: ", fn)
+    next  # 跳过不存在的文件
+  }
+  p <- read.csv(fn)
+  #检查必需的Percentage列是否存在
+  if(!"Percentage" %in% colnames(p)) {
+    message("文件缺少Percentage列，已跳过: ", fn)
+    next  # 跳过缺少必需列的文件
+  }
+  p$Sample <- sp_info$SampleName[i]
+  p <- p[, c(ncol(p), 1:(ncol(p)-1))]
+  df1 <- rbind(df1,p)
+}
+
+df1 <- df1[order(df1$Percentage, decreasing = T),]
+df1 <- df1[!duplicated(df1$X.Sequence),]
+df1 <- df1[1:min(30,dim(df1)[1]),]
+
+
+kable(
+  df1,
+  row.names = FALSE
+)
+```
+<div class="note">
+Data source: star result ---- Unmapped.out.mate1
+</div>
+<br>
+
+# Statistics of gene expression count
+
+```{r table4, fig.width=8, fig.height=6}
+kable(
+  table4
+)
+```
+<div class="note">
+Data source: featureCounts result ---- counts.csv
+</div>
+<br>  
+
+## Protein-Coding Gene Count Distribution
+
+```{r table5, fig.width=8, fig.height=6}
+kable(
+  table5
+)
+```
+<div class="note">
+Data source: featureCounts result ---- counts.csv
+</div>
+<br>  
+
+## The ratio of rRNA
+```{r rRNA}
+n_samples <- nrow(unique(df$Sample))
+bar_width <- max(0.1, min(0.8, 10 / n_samples))
+df_plot_rRNA <- df %>%
+  mutate(
+    Sample = factor(Sample, levels = unique(Sample))
+  ) %>%
+  select(Sample, rRNA_percent)
+
+y_max <- max(df_plot_rRNA$rRNA_percent) * 1.4
+  
+p_rRNA <- ggplot(df_plot_rRNA, aes(x = Sample, y = rRNA_percent)) +
+  geom_col(
+    fill = "#18bc9c",  # 指定rRNA颜色
+    width = bar_width
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(),  # y轴显示百分比格式
+    limits = c(0, y_max),   # 动态设置纵轴上限
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    x = "",
+    y = "ratio"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    panel.grid.major.x = element_blank(),
+    legend.position = "none"
+    )
+
+p_rRNA  
+
+```
+<br>
+<div class="note">
+Data source: featureCounts result ---- counts.csv
+</div>
+<br>
+
+## The ratio of mtRNA
+```{r mtRNA}
+n_samples <- nrow(unique(df$Sample))
+bar_width <- max(0.1, min(0.8, 10 / n_samples))
+
+df_plot_mtRNA <- df %>%
+  mutate(
+    Sample = factor(Sample, levels = unique(Sample))
+  ) %>%
+  select(Sample, mtRNA_percent)
+
+y_max <- max(df_plot_mtRNA$mtRNA_percent) * 1.4
+
+ggplot(df_plot_mtRNA, aes(x = Sample, y = mtRNA_percent)) +
+  geom_col(
+    fill = "#18bc9c",  # 指定rRNA颜色
+    width = bar_width
+  ) +
+  scale_y_continuous(
+    labels = scales::percent_format(),  # y轴显示百分比格式
+    limits = c(0, y_max),   # 动态设置纵轴上限
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    x = "",
+    y = "ratio"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    panel.grid.major.x = element_blank(),
+    legend.position = "none"
+    )
+
+```
+<br>
+<div class="note">
+Data source: featureCounts result ---- counts.csv
+</div>
+<br>

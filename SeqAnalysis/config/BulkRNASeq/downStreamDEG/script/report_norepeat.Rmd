@@ -1,0 +1,245 @@
+---
+title: "DEG Analysis for RNA Sequencing Data(NoReplicates)"
+params:
+  output_dir: ""
+  download_dir: ""
+date: "`r format(Sys.Date(), '%Y-%m-%d')`"
+output:
+  html_document:
+    template: null
+    toc: false
+    toc_depth: 2
+    toc_float: false
+    theme: null
+    highlight: tango
+    css: styles.css
+    includes:
+      in_header: header.html
+      in_footer: footer.html
+    md_extensions: +raw_attribute
+---
+<br>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(ggplot2)
+library(knitr)
+library(tidyr)
+library(dplyr)
+library(plotly)
+
+fn_dir    <- params$output_dir
+report_dir <- params$download_dir
+fn_sp    <- file.path(fn_dir,"samples_full.csv")
+
+sp_info <- read.csv(
+  fn_sp, 
+  fileEncoding = "UTF-8",
+  sep = ","
+)
+dir_list <- file.path(fn_dir, sp_info$SampleID)
+```
+<br>
+  
+<div class="note">
+When the submitted samples include groups lacking biological replicates (i.e., containing only a single sample), we implement a specific analysis strategy.
+All samples are systematically reassigned into new groups where each sample is treated as an independent entity without replicates.
+The naming convention for these new groups follows the pattern: ExperimentalGroup_AnalysisGroup_SampleID.
+Differential expression analysis between each pairwise comparison of these reconstituted groups is then performed using the noiseqfunction from the NOISeq package
+, which is specifically designed to handle datasets with no replicates
+</div>
+
+# Sample Overview
+
+
+```{r SampleOverview}
+fns <- file.path(fn_dir,"samples_full.csv")
+df <- NULL
+table1 <- read.csv(fns)
+selected_table <- table1[, c("SampleID", "SampleName", "SampleGroup", "DownGroup", "SampleGenus")]
+colnames(selected_table) <- c("SampleID", "SampleName", "ExperimentalGroup", "Analysis Group",  "species")
+
+kable(
+  selected_table
+)
+
+```
+
+<br>
+
+# NOISeq quality control
+
+## Sample‑Condition Correlation Analysis
+
+```{r dispersions, out.width="90%"}
+dispersions_path <- file.path(fn_dir, "DESeq2_Results", "sample_condition_differences.png")
+knitr::include_graphics(dispersions_path)
+```
+<br>
+<div class="note">
+This figure visualizes the pairwise relationships among all samples, highlighting how closely each sample’s expression profile matches the experimental
+condition it belongs to. Strong correlations indicate consistent data quality across replicates, while outliers may suggest technical issues or sample mix‑ups.
+</div>
+<br>
+
+## Principle Component Analysis(PCA)
+```{r PCA, out.width="90%"}
+pca_path <- file.path(fn_dir, "DESeq2_Results", "pca_plot.png")
+knitr::include_graphics(pca_path)
+```
+<br>
+<div class="note">
+Visualize sample-to-sample distances is a principal components analysis (PCA). In this method, the data points
+ (here, the samples) are projected onto a 2D plane such that they spread out in the two directions that explain most of the variation in the data.<br>
+The x-axis is the direction that separates the data points the most. The values of the samples in this direction are written PC1
+(principle component 1). The y-axis is a direction that separates the data the second most, PC2. The percent of the total variance
+that is contained in each direction is printed on the axis label. Note that these percentages do not add to 100%, because there are more
+dimensions that contain the remaining variance.<br>
+We expect to see our samples divide by their biological condition or some other source of variation that we are aware of
+(e.g. sex, cell type, batches of library preparation etc). If you do not see your samples separating by your variable of
+interest you may want to plot out PC3 and PC4 to see if it appears there. If there is a large amount of variance introduced
+by other factors or batch effects then you will need to control for these in your experimental design. See the DESeq2 vignette for more details.
+</div>
+<br>
+
+
+## Gene Detection and Expression Distribution
+```{r Biodetection, out.width="90%"}
+pca_path <- file.path(fn_dir, "DESeq2_Results", "biodetection_plot.png")
+knitr::include_graphics(pca_path)
+```
+<br>
+<div class="note">
+The biodetection plot displays the proportion of genes detected (i.e., with non‑zero counts) across samples and the overall distribution of expression levels.
+It helps assess sequencing depth, library complexity, and whether low‑expressed genes are adequately captured before downstream differential analysis.
+</div>
+<br>
+
+
+# DEGs between sample groups
+
+## Overview of Pairwise Comparisons
+```{r comparisons, results='asis', echo=FALSE}
+# 获取所有两两比较的目录
+comparison_dirs <- list.dirs(file.path(fn_dir, "DESeq2_Results"), recursive = FALSE, full.names = FALSE)
+
+# 过滤出比较组目录（排除非比较目录）
+exclude_files <- c("analysis_metadata.csv", "Dispersion.pdf", "Dispersion.png", "pca_plot.pdf", "pca_plot.png")
+comparison_dirs <- comparison_dirs[!(comparison_dirs %in% exclude_files)]
+
+# 创建结果汇总表格
+results_summary <- lapply(comparison_dirs, function(dir) {
+  sig_file <- file.path(fn_dir, "DESeq2_Results", dir, "significant_genes.csv")
+
+  if (file.exists(sig_file)) {
+    sig_genes <- read.csv(sig_file)
+    total_genes <- nrow(sig_genes)
+    up_genes <- sum(sig_genes$logFC > 0)
+    down_genes <- sum(sig_genes$logFC < 0)
+
+    return(data.frame(
+      Comparison = dir,
+      Genes = total_genes,
+      Upregulated = up_genes,
+      Downregulated = down_genes
+    ))
+  } else {
+    return(data.frame(
+      Comparison = dir,
+      Genes = 0,
+      Upregulated = 0,
+      Downregulated = 0
+    ))
+  }
+}) %>% bind_rows() %>% arrange(desc(Genes))
+
+kable(
+  results_summary
+)
+```
+<div class="note">
+The NOISeq statistics for all pairwise sample comparisons. Each comparison group is identified in the "Comparison" column with the following information:<br>
+Genes: Total differentially expressed genes meeting the filter criteria (prob  >= 0.9 and |log2FC| > 1)<br>
+Upregulated: Number of significantly upregulated genes (log2FC > 0)<br>
+Downregulated: Number of significantly downregulated genes (log2FC < 0)
+</div>
+
+
+```{r first-comparison-title, echo=FALSE, results='asis'}
+# 获取第一个比较组的名称
+first_comp <- results_summary$Comparison[1]
+cat(paste0('<h2>Detailed Analysis for Example---', first_comp, '</h2>'))
+```
+<div class="note">
+Due to space limitations in the report, only the visualization results for one group are presented below.
+The results for the remaining groups are available in their respective folders.
+</div>
+
+### Volcano plot
+
+```{r firs_volcano_file}
+detailed_dir <- file.path(fn_dir, "DESeq2_Results", results_summary$Comparison[1])
+volcano_file <- file.path(detailed_dir, "noiseq_ma_plot.png")
+knitr::include_graphics(volcano_file)
+```
+<br>
+<div class="note">
+This MD plot visualizes the relationship between the log2 fold‑change (M) and the average expression (D) for all genes analyzed by NOISeq.
+Each point represents a gene; red points (selected with pch.sel = 19 and col.sel = "red") correspond to genes whose probability of differential
+expression exceeds the specified cutoff (prob_cutoff). The plot highlights genes that are both highly expressed and show strong differential signals,
+allowing a quick visual assessment of the overall distribution of expression changes and the robustness of the differential‑expression results.
+</div>
+
+### Top 20 most significant genes
+
+```{r first_sig_file}
+# 展示前20个显著基因表格
+detailed_dir <- file.path(fn_dir, "DESeq2_Results", results_summary$Comparison[1])
+sig_file <- file.path(detailed_dir, "significant_genes.csv")
+if (file.exists(sig_file)) {
+  sig_genes <- read.csv(sig_file) %>%
+    arrange(desc(prob), abs(logFC)) %>%
+    head(20) %>%
+    mutate(
+      Direction = ifelse(logFC  > 0, "Up", "Down"),
+      Significance = case_when(
+        prob >= 0.95 ~ "***",
+        prob >= 0.9 ~ "**",
+        prob >= 0.8 ~ "*",
+        TRUE ~ ""
+      ),
+      prob = formatC(prob, format = "f", digits = 3)
+    )
+
+  kable(
+    sig_genes %>% select(Geneid, gene_name, logFC, Direction, prob, Significance),
+    col.names = c("GeneID", "GeneName", "log2FC", "Direction", "Probability", "Significance")
+  )
+}
+```
+<div class="note">
+Significance: prob >= 0.95 ~ "\*\*\*", prob >= 0.9 ~ "\*\*",prob >= 0.8 ~ "\*" and |log2FC| > 1
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

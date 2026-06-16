@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('研究项目信息列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+					    <div style="display: block; margin-bottom: 10px; margin-left: 20px;">
+<!-- 					        <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a> -->
+<!-- 					        <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a> -->
+					        <!-- 添加搜索技巧提示 -->
+			                <small style="font-size: 12px; color: #999; margin-top: 10px;">
+			                 	提示：输入研究项目名称或负责人姓名进行搜索，也可选择开始时间和结束时间筛选时间区间内开始的项目。
+			                </small>
+					    </div>
+					    <ul>
+					        <li>
+					            <label>研究项目：</label>
+					            <input type="text" name="projectName"/>
+					        </li>
+					        <li>
+					            <label>负责人：</label>
+					            <input type="text" name="contactName"/>
+					        </li>					        
+<!-- 					        <li> -->
+<!-- 					            <label>创建时间：</label> -->
+<!-- 					            <input type="text" class="time-input" placeholder="请选择创建时间" name="createDate"/> -->
+<!-- 					        </li> -->
+<!-- 					        <li> -->
+<!-- 					            <label>开始时间：</label> -->
+<!-- 					            <input type="text" class="time-input" placeholder="请选择开始时间" name="startDate"/> -->
+<!-- 					        </li> -->
+<!-- 					        <li> -->
+<!-- 					            <label>结束时间：</label> -->
+<!-- 					            <input type="text" class="time-input" placeholder="请选择结束时间" name="endDate"/> -->
+<!-- 					        </li> -->
+<!-- 								<li class="select-time"> -->
+<!-- 									<label>创建时间： </label> -->
+<!-- 									<input type="text" class="time-input" placeholder="开始时间" name="startDate"/> -->
+<!-- 									<span>-</span> -->
+<!-- 									<input type="text" class="time-input" placeholder="结束时间" name="endDate"/> -->
+<!-- 								</li> -->
+							<li class="select-time">
+							    <label>开始时间：</label>
+							    <input type="text" class="time-input" id="beginDate" placeholder="开始时间" name="params[beginDate]"/>
+							    <span>-</span>
+							    <input type="text" class="time-input" id="endDate" placeholder="结束时间" name="params[endDate]"/>
+							</li>
+							<li>
+								<a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+						        <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+					        </li>
+					    </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="project:projectItems:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('project:projectItems:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('project:projectItems:remove')}]];
+        var addFlag = [[${@permission.hasPermi('experiment:experimentItems:add')}]];
+        var prefix = ctx + "project/projectItems";
+        var prefix1 = ctx + "experiment/experimentItems";
+		var prefix2 = ctx + "sample/sampleItems";
+        $(function() {
+            var options = {
+        	    showSearch: false,
+        	    showRefresh: false,
+        	    showToggle: false,
+        	    showColumns: false,
+        	    detailView: true,
+                url: prefix + "/list",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+		        importUrl: prefix2 + "/importData/",
+		        importTemplateUrl: prefix2 + "/importTemplate",
+                modalName: "研究项目信息",
+    			onExpandRow : function(index, row, $detail) {
+    				var projectUserId = row.userId;
+    				initChildTable(index, row, $detail,projectUserId);
+    			},
+                columns: [
+//                 {
+//                     checkbox: false
+//                 },
+// 				{
+// 				    width: 5,
+// 				    formatter: function() {
+// 				        return ''; // 返回空内容
+// 				    },
+// 				    cellStyle: function() { // 可选：通过单元格样式隐藏边框
+// 				        return { 
+// 				            border: 'none',
+// 				            backgroundColor: 'transparent'
+// 				        };
+// 				    }
+// 				},				
+                {
+                    field: 'projectNo',
+                    title: '项目No',
+                    visible: false
+                },
+                {
+                    field: 'projectName',
+                    title: '研究项目'
+                },
+                {
+                    field: 'createDate',
+                    title: '创建时间',
+                    visible: false
+                },
+                {
+                    field: 'startDate',
+                    title: '开始时间'
+                },
+                {
+                    field: 'endDate',
+                    title: '结束时间'
+                },
+                {
+                    field: 'contactName',
+                    title: '负责人'
+                },
+                {
+                    field: 'phone',
+                    title: '联系电话'
+                },
+                {
+                    field: 'email',
+                    title: '邮箱',
+                    visible: false
+                },
+                {
+                    field: 'organization',
+                    title: '组织机构'
+                },
+                {
+                    field: 'adress',
+                    title: '地址',
+                    visible: false
+                },
+                {
+                    field: 'overallDesign',
+                    title: '总体设计',
+                    visible: false
+                },
+                {
+                    field: 'haveRole',
+                    title: '权限查看',
+                    visible: false
+                },
+                {
+                    title: '操作',
+                    align: 'left',
+                    width:300,
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        var currentUserId = [[${@permission.getPrincipalProperty('userId')}]];
+                        var role = [[${@permission.isRole('manager')}]];
+                        var editAndRemove = (row.userId == currentUserId || currentUserId ==1 || role);
+                        if (editAndRemove) {
+                        actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.projectNo + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.projectNo + '\')"><i class="fa fa-remove"></i>删除</a> ');
+                        }
+                        // 不管是否有权限，都添加添加实验和查看按钮
+                        actions.push('<a class="btn btn-warning btn-xs" href="javascript:void(0)" onclick="addByProjectNo(\'' + row.projectNo + '\')" ><i class="fa fa-plus"></i>添加实验</a> ' );
+                        actions.push('<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="preview(\'' + row.projectNo + '\')"><i class="fa fa-search"></i>项目详情</a> ');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+//#######################################################接子表实验信息表#########################################################################################
+//#######################################################接子表实验信息表#########################################################################################
+//#######################################################接子表实验信息表#########################################################################################
+//#######################################################接子表实验信息表#########################################################################################
+//#######################################################接子表实验信息表#########################################################################################
+        var editFlag1 = [[${@permission.hasPermi('experiment:experimentItems:edit')}]];
+        var removeFlag1 = [[${@permission.hasPermi('experiment:experimentItems:remove')}]];
+        initChildTable = function(index, row, $detail,projectUserId) {
+		var childTable = $detail.html('<table style="table-layout:fixed"></table>').find('table');
+		var backDatas = [[${@dict.getType('experiment_type')}]];
+		var SOPDatas = [[${@dict.getType('experiment_sop')}]];
+		$(childTable).bootstrapTable({
+                url: prefix1 + "/listNo/"+row.projectNo,
+                createUrl: prefix1 + "/add",
+                updateUrl: prefix1 + "/edit/{id}",
+                removeUrl: prefix1 + "/remove",
+                exportUrl: prefix1 + "/export",
+                modalName: "实验信息",
+                columns: [
+//              {
+//                     checkbox: false
+//                 },
+				{
+				    width: 15,
+				    formatter: function() {
+				        return ''; // 返回空内容
+				    },
+				    cellStyle: function() { // 可选：通过单元格样式隐藏边框
+				        return { 
+				            border: 'none',
+				            backgroundColor: 'transparent'
+				        };
+				    }
+				},
+                {
+                    field: 'experimentNo',
+                    title: '实验No',
+                    visible: false
+                },
+                {
+                    field: 'projectNo',
+                    title: '项目No',
+                    visible: false
+                },
+                {
+                    field: 'experimentName',
+                    title: '实验名称'
+                },
+                {
+                    field: 'experimentDate',
+                    title: '实验时间',
+		            sortable: true
+                },
+                {
+                    field: 'contributors',
+                    title: '实验人员'
+                },
+                {
+                    field: 'back',
+                    title: '实验类型',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(backDatas, value);
+                     }
+                },
+                {
+                    field: 'sop',
+                    title: 'SOP',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(SOPDatas, value);
+                    },
+                    visible: false
+                },
+                {
+                    field: 'userId',
+                    title: '用户ID',
+                    visible: false
+                },
+                {
+                    field: 'deptId',
+                    title: '部门ID',
+                    visible: false
+                },
+                {
+                    field: 'back1',
+                    title: '备用1',
+                    visible: false
+                },
+                {
+                    title: '操作',
+                    align: 'left',
+                    width: 450, 
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        var currentUserId = [[${@permission.getPrincipalProperty('userId')}]];
+                        // 检查是否允许编辑、删除和导入样本操作
+                        var editAndRemove = (row.userId == currentUserId || currentUserId ==1);
+                        if (editAndRemove) {
+                        actions.push('<a class="btn btn-success btn-xs" href="javascript:void(0)" onclick="editExperimentByNo(\'' + row.experimentNo + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs" href="javascript:void(0)" onclick="removeExperimentByNo(\'' + row.experimentNo + '\')"><i class="fa fa-remove"></i>删除</a> ');
+                        if(row.back1 != "1"){
+                        actions.push('<a class="btn btn-warning btn-xs" href="javascript:void(0)" onclick="importSampleByExperimentNo(\'' + row.experimentNo + '\')"><i class="fa fa-upload"></i>导入样本</a> ');
+                        }
+                        }
+                        // 检查是否允许归档和解除归档操作
+                        var archivedAndDearchived = (projectUserId  == currentUserId || currentUserId == 1);
+                        if (archivedAndDearchived) {
+                            actions.push('<a class="btn btn-primary btn-xs" href="javascript:void(0)" onclick="archived(\'' + row.experimentNo + '\')"><i class="fa fa-envelope"></i>   实验归档   </a> ');
+                            actions.push('<a class="btn btn-primary btn-xs" href="javascript:void(0)" onclick="dearchived(\'' + row.experimentNo + '\')"><i class="fa fa-envelope-open"></i>   解除归档</a> ');
+                        }
+                        // 无论是否有相应权限，都显示查看操作按钮
+                        actions.push('<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="previewByExperimentNo(\'' + row.experimentNo + '\')"><i class="fa fa-search"></i>实验详情</a> ');
+                        return actions.join('');
+                    }
+                }]
+				});  
+            };
+            
+    		/*添加实验信息*/
+    		function addByProjectNo(projectNo) {
+    		    var url = prefix1 + '/addByProjectNo/' + projectNo;
+    		    $.modal.open("添加实验", url);
+    		}
+    		/*编辑实验信息*/
+    		function editExperimentByNo(experimentNo) {
+    		    var url = prefix1 + '/edit/' + experimentNo;
+    		    $.modal.open("编辑实验信息", url);
+    		}
+    		/*删除实验信息*/
+    		function removeExperimentByNo(experimentNo) {
+                var data = { "ids": experimentNo.toString() };
+    			$.modal.confirm("确定删除该条信息吗？", function() {
+    				var removeurl = prefix1 + '/remove';
+    				$.operate.submit(removeurl, "post", "json", data);
+    			});
+    		}
+    		/*查看项目信息*/
+    		function preview(projectNo) {
+    		    var url = prefix1 + '/preview/' + projectNo;
+    		    $.modal.openTab("查看项目详情", url);
+    		}
+    		/*根据ExperimentNo查看实验信息*/
+    		function previewByExperimentNo(experimentNo) {
+    		    var url = prefix1 + '/previewByExperimentNo/' + experimentNo;
+    		    $.modal.openTab("查看实验详情", url);
+    		}
+    		
+    		/*归档样本*/
+   	 	function archived(experimentNo) {
+   	    var url = prefix1 + '/archived/'; // 修改为后端对应的路径
+   	    $.ajax({
+   	        url: url,
+   	        type: 'POST',
+   	        data: { experimentNo: experimentNo }, 
+   	        success: function (response) {
+   	            if (response && response.code === "SUCCESS") {
+   	                $.modal.msgSuccess("归档成功");
+   	             	$('#bootstrap-table').bootstrapTable('refresh');
+   	            } else {
+   	                $.modal.msgError(response.msg || "归档失败，请稍后重试");
+   	            }
+   	        },
+   	        error: function (xhr, status, error) {
+   	            $.modal.msgError("归档失败：" + error);
+   	        },
+   	        complete: function() {
+   	        }
+   	    });
+   	 	}  
+    		
+		/*解除归档样本*/
+   	 	function dearchived(experimentNo) {
+   	    var url = prefix1 + '/dearchived/'; // 修改为后端对应的路径
+   	    $.ajax({
+   	        url: url,
+   	        type: 'POST',
+   	        data: { experimentNo: experimentNo }, 
+   	        success: function (response) {
+   	            if (response && response.code === "SUCCESS") {
+   	                $.modal.msgSuccess("解除归档成功");
+   	            	$('#bootstrap-table').bootstrapTable('refresh');
+   	            } else {
+   	                $.modal.msgError(response.msg || "解除归档失败，请稍后重试");
+   	            }
+   	        },
+   	        error: function (xhr, status, error) {
+   	            $.modal.msgError("解除归档失败：" + error);
+   	        },
+   	        complete: function() {
+   	        }
+   	    });
+   	 	}
+    		
+    		/*根据experimentNo导入样本信息*/
+    		function importSampleByExperimentNo(experimentNo,formId, width, height) {
+                    table.set();
+                    var currentId = $.common.isEmpty(formId) ? 'importTpl' : formId;
+                    var _width = $.common.isEmpty(width) ? "400" : width;
+                    var _height = $.common.isEmpty(height) ? "260" : height;
+                    var importUrl = table.options.importUrl + '?experimentNo=' + experimentNo;
+                    top.layer.open({
+                        type: 1,
+                        area: [_width + 'px', _height + 'px'],
+                        fix: false,
+                        //不固定
+                        maxmin: true,
+                        shade: 0.3,
+                        title: '导入' + table.options.modalName + '数据',
+                        content: $('#' + currentId).html(),
+                        btn: ['<i class="fa fa-check"></i> 导入', '<i class="fa fa-remove"></i> 取消'],
+                        // 弹层外区域关闭
+                        shadeClose: true,
+                        btn1: function(index, layero){
+                            var file = layero.find('#file').val();
+                            if (file == '' || (!$.common.endWith(file, '.xls') && !$.common.endWith(file, '.xlsx'))) {
+                                $.modal.msgWarning("请选择后缀为 “xls”或“xlsx”的文件。");
+                                return false;
+                            }
+                            var index = top.layer.load(2, {shade: false});
+                            $.modal.disable();
+                            var formData = new FormData(layero.find('form')[0]);
+                            $.ajax({
+                                url: importUrl,
+                                data: formData,
+                                cache: false,
+                                contentType: false,
+                                processData: false,
+                                type: 'POST',
+                                success: function (result) {
+                                    if (result.code == web_status.SUCCESS) {
+                                    	$.modal.close(index);
+                                        $.modal.closeAll();
+                                        $.modal.alertSuccess(result.msg);
+                                        $.table.refresh();
+                                    } else if (result.code == web_status.WARNING) {
+                                    	$.modal.close(index);
+                                        $.modal.enable();
+                                        $.modal.alertWarning(result.msg)
+                                    } else {
+                                        $.modal.close(index);
+                                        $.modal.enable();
+                                        $.modal.alertError(result.msg);
+                                    }
+                                },
+                                complete: function () {
+                                	layero.find('#file').val('');
+                                }
+                            });
+                        }
+                    });
+                }
+    		
+    </script>
+<!-- ##############################导入区域 #######################################-->
+<script id="importTpl" type="text/template">
+    <form enctype="multipart/form-data" class="mt20 mb10">
+        <div class="col-xs-offset-1">
+            <input type="file" id="file" name="file"/>
+            <div class="mt10 pt5">
+               <a onclick="$.table.importTemplate()" class="btn btn-default btn-xs"><i
+                    class="fa fa-file-excel-o"></i> 下载模板</a>
+            </div>
+            <font color="red" class="pull-left mt10">
+                提示：仅允许导入“xls”或“xlsx”格式文件！
+                               填写样本表请符合本系统中物种名称规则：人：human,小鼠：mus；如需增加物种请联系管理员。
+            </font>
+        </div>
+    </form>
+</script>
+</body>
+</html>

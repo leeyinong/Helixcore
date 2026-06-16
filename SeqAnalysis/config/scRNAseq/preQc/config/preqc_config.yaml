@@ -1,0 +1,36 @@
+#config/preqc_config.yaml
+# FastQC配置
+fastqc:
+  threads: 4
+
+# FastQ Screen配置
+screen:
+  config_path:  /home/liyinong/dbms/FastQ_Screen_Genomes/fastq_screen.conf
+  aligner: bowtie2
+  threads: 8
+  subset: 100000
+
+# RiboDetector配置
+ribo:
+  threads: 16
+  min_length: 30
+  chunk_size: 256
+
+# Kraken2配置
+kraken:
+  db_path: /home/liyinong/dbms/minikraken_8GB
+  threads: 16
+  bracken_threshold: 10
+  read_len: 150
+  # krakentools已安装在conda环境，调用kreport2krona.py仍需添加路径
+  krona_converter: "/home/liyinong/miniconda3/envs/dbms311/bin/kreport2krona.py"
+  target_taxa:
+  # 需要显示的污染物分类层级
+    - "Bacteria"
+    - "Viruses"
+    - "Fungi"
+    - "Archaea"
+
+# krona配置 
+krona:
+  args: ["-t", "5", "-m", "3"]

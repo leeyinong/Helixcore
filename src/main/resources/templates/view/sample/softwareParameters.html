@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('分析流程详情')"/>
+    <style>
+        /* 信息展示优化样式 */
+        .tool-card {
+            margin: 20px 0;
+            border-left: 4px solid #409EFF;
+            background: #f8f9fa;
+        }
+        .tool-header {
+            padding: 15px;
+            background: white;
+        }
+        .tool-title {
+            font-size: 16px;
+            color: #303133;
+            margin: 0;
+        }
+        .param-list {
+            padding: 15px;
+        }
+        .param-item {
+            margin: 12px 0;
+            display: flex;
+        }
+        .param-label {
+            width: 220px;
+            color: #606266;
+            font-weight: 500;
+        }
+        .param-value {
+            flex: 1;
+            color: #909399;
+        }
+        .doc-link {
+            margin-left: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <!-- 主面板 -->
+            <div class="panel panel-default">
+                <div class="panel-heading">
+                    <h3 class="panel-title">
+                        <i class="fa fa-info-circle"></i> 
+                        [[${processName}]] 参数详情
+                    </h3>
+                </div>
+                
+                <div class="panel-body">
+                    <!-- 流程信息概览 -->
+                    <div class="alert alert-info">
+                        <i class="fa fa-database"></i>
+                        当前流程：[[${typeName}]] · 分析编号：[[${analysisNo}]]
+                    </div>
+                    <!-- 工具展示区域 -->
+                    <div id="toolsContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <th:block th:include="include :: footer" />
+<script th:inline="javascript">
+/*<![CDATA[*/
+		var prefix = ctx + "subAnalysis/subAnalysisItems";
+		const jsonUrl = /*[[${jsonUrl}]]*/ '';
+		document.addEventListener('DOMContentLoaded', function() {
+		    fetch(jsonUrl)
+		    .then(response => {
+		        if (!response.ok) throw new Error(`HTTP错误 ${response.status}`);
+		        return response.json();
+		    })
+		    .then(data => {
+		        if (!data?.tools) {
+		            throw new Error("无效的JSON数据格式");
+		        }
+		        renderTools(data.tools); 
+		    })
+		    .catch(error => {
+		        console.error('加载失败:', error);
+		        $('#toolsContainer').html(`
+		            <div class="alert alert-danger">
+		                <i class="fa fa-exclamation-triangle"></i>
+		                数据加载失败：${error.message}
+		            </div>
+		        `);
+		    });
+		});
+		
+		// 渲染工具信息
+		function renderTools(tools) {
+		    const container = document.getElementById('toolsContainer');
+		    
+		    tools.forEach(tool => {
+		        const card = document.createElement('div');
+		        card.className = 'tool-card';
+		        
+		        // 标题区域
+		        card.innerHTML = `
+		            <div class="tool-header">
+		                <h4 class="tool-title">
+		                    <i class="fa fa-cube"></i>
+		                    ${tool.name}
+		                    ${tool.documentation ? 
+		                        `<a href="${tool.documentation}" target="_blank" class="doc-link">
+		                            <i class="fa fa-external-link"></i> Official Documentation​
+		                        </a>` : ''
+		                    }
+		                </h4>
+		                <p class="text-muted">${tool.description}</p>
+		            </div>
+		            <div class="param-list"></div>
+		        `;
+		
+		        // 参数列表
+		        const paramList = card.querySelector('.param-list');
+		        
+		        tool.parameters.forEach(param => {
+		            const paramItem = document.createElement('div');
+		            paramItem.className = 'param-item';
+		            paramItem.innerHTML = `
+		                <div class="param-label">
+		                    <span>${param.param}</span>
+		                    <i class="fa fa-question-circle" 
+		                       style="margin-left:8px;color:#909399" 
+		                       title="${param.description}"></i>
+		                </div>
+		                <div class="param-value">
+		                    ${formatParamValue(param)}
+		                </div>
+		            `;
+		            paramList.appendChild(paramItem);
+		        });
+		
+		        container.appendChild(card);
+		    });
+		}
+		
+		// 格式化参数值显示
+		function formatParamValue(param) {
+		    let displayValue = param.default || '';
+		    
+		    // 根据参数类型特殊处理
+		    switch(param.type) {
+		        case 'enum':
+		            displayValue = `${param.default} (Optional Values​：${param.options.join(', ')})`;
+		            break;
+		        case 'boolean':
+		            displayValue = param.default ? 'TRUE' : 'FALSE';
+		            break;
+		        case 'path':
+		            displayValue = `<code>${param.default || 'To be determined'}</code>`;
+		            break;
+		    }
+		
+		    // 添加示例说明
+		    if (param.example) {
+		        displayValue += `<div class="text-muted" style="margin-top:5px;font-size:12px">example：${param.example}</div>`;
+		    }
+		
+		    return displayValue;
+		}
+
+		function submitHandler() {
+
+		    // 构造请求参数
+		    const requestBody = {
+		    	typeName: [[${typeName}]],
+		    	processName: [[${processName}]],
+		        analysisNum: [[${analysisNum}]],
+		        analysisNo: [[${analysisNo}]],
+		        flowNo: [[${flowNo}]],
+		    };
+		    fetch(prefix + '/submitSelection', {
+		        method: 'POST',
+		        headers: {
+		            'Content-Type': 'application/json',
+		        },
+		        body: JSON.stringify(requestBody),
+		    })
+		    .then(response => {
+		        return response.json().then(data => {
+		            return { status: response.status, data };
+		        });
+		    })
+		    .then(({ status, data }) => {
+		        if (status === 200 && data.code === 0) {
+		            localStorage.setItem('dataUpdated5', 'true');
+		//             $.modal.close();
+		        } else {
+		            $.modal.msgError(data.msg || "操作失败");
+		        }
+		    })
+		    .catch(error => {
+		        const errorMsg = error.message.includes("唯一") 
+		            ? "流程配置已存在，请勿重复创建" 
+		            : (error.msg || "系统繁忙，请稍后重试");
+		        $.modal.msgError(errorMsg);
+		    })
+		    .finally(() => {
+		        $.modal.close();
+		    });
+		}
+
+
+
+
+/*]]>*/
+</script>
+</body>
+</html>

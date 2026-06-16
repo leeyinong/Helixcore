@@ -1,0 +1,32 @@
+[1mdiff --cc README.md[m
+[1mindex d065374,5eb5340..0000000[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@@ -1,6 -1,6 +1,10 @@@[m
+  <div align="center">[m
+  [m
+[32m++<<<<<<< HEAD[m
+[32m +# 实验数据管理系统[m
+[32m++=======[m
+[32m+ # Helixcore[m
+[32m++>>>>>>> eea1c3e2574e69f0fa08e89ffadbde6ec34d0d1c[m
+  [m
+  **A bioinformatics data management and analysis platform built on the RuoYi framework**[m
+  [m
+[1mdiff --cc pom.xml[m
+[1mindex 5413db4,42c24b3..0000000[m
+[1m--- a/pom.xml[m
+[1m+++ b/pom.xml[m
+[36m@@@ -8,7 -8,8 +8,12 @@@[m
+      <version>4.7.9</version>[m
+      <packaging>jar</packaging>[m
+  [m
+[32m++<<<<<<< HEAD[m
+[32m +    <name>sysjglxt</name>[m
+[32m++=======[m
+[32m+     <name>ruoyi</name>[m
+[32m+     <url>http://www.ruoyi.vip</url>[m
+[32m++>>>>>>> eea1c3e2574e69f0fa08e89ffadbde6ec34d0d1c[m
+      <description>实验数据管理系统</description>[m
+  [m
+      <parent>[m

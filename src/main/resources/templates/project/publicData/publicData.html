@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('研究项目信息列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+					    <div style="display: block; margin-bottom: 10px; margin-left: 20px;">
+					        <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+					        <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+			                <small style="font-size: 12px; color: #999; margin-top: 10px;">
+			                 	提示：输入研究项目名称、负责人姓名、实验名称搜索对应公共数据信息（注：公共数据一个项目下包含一个实验，且每个样本对应一条测序数据）。
+			                </small>
+					    </div>                    
+                        <ul>
+                            <li>
+                                <label>研究项目：</label>
+                                <input type="text" name="projectName"/>
+                            </li>
+                            <li>
+                                <label>负责人：</label>
+                                <input type="text" name="contactName"/>
+                            </li>
+                            <li>
+                                <label>实验名称：</label>
+                                <input type="text" name="experimentName"/>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>        
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="addPublic()">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table-view7"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var prefix = ctx + "project/publicData";
+        var prefix1 = ctx + "experiment/experimentItems";
+		var prefix2 = ctx + "sample/sampleItems";
+		var prefix3 = ctx + "view/sample";
+		var prefixUpload = ctx + "upload/uploadFiles";
+        /* 全局变量，存储上传状态 */
+        var uploadStatus = {};
+        var isUploading = false; // 用于跟踪上传状态的全局变量
+    	var backDatas = [[${@dict.getType('experiment_type')}]];
+    	var SOPDatas = [[${@dict.getType('experiment_sop')}]];
+        var platformDatas = [[${@dict.getType('sequence_platform')}]];
+        var sequencetypeDatas = [[${@dict.getType('sequence_type')}]];
+        $(function() {
+            var options = {
+            	id: "bootstrap-table-view7",
+				method: 'GET',
+				url: prefix + "/ajaxList", 
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+		        importUrl: prefix2 + "/importData/",
+		        importTemplateUrl: prefix2 + "/importTemplate",
+                modalName: "公共数据信息",
+                queryParams: function(params) { // 查询参数函数开始
+                    return {
+                        pageSize: params.limit,
+                        pageNum: (params.offset / params.limit) + 1,
+                        projectName: $("input[name='projectName']").val(),
+                        contactName: $("input[name='contactName']").val(),
+                        experimentName: $("input[name='experimentName']").val(),
+                    };
+                }, 
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'projectNo',
+                    title: '项目id',
+                    visible: false
+                },
+                {
+                    field: 'projectName',
+                    title: '项目名称'
+                },
+                {
+                    field: 'contactName',
+                    title: '负责人'
+                },
+                {
+                    field: 'startDate',
+                    title: '开始时间',
+                    visible: false
+                },
+                {
+                    field: 'endDate',
+                    title: '结束时间',
+                    visible: false
+                },
+                {
+                    field: 'userId',
+                    title: '用户ID',
+                    visible: false
+                },
+                {
+                    field: 'deptId',
+                    title: '部门ID',
+                    visible: false
+                },
+                {
+                    field: 'experimentNo',
+                    title: '实验No',
+                    visible: false
+                },
+                {
+                    field: 'experimentName',
+                    title: '实验名称'
+                },
+                {
+                    field: 'experimentDate',
+                    title: '实验时间'
+                },
+                {
+                    field: 'sop',
+                    title: 'SOP',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(SOPDatas, value);
+                    }
+                },
+                {
+                    field: 'back',
+                    title: '实验类型',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(backDatas, value);
+                     }
+                },
+                {
+                    field: 'sequencingPlatform',
+                    title: '测序平台',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(platformDatas, value);
+                     }
+                },
+                {
+                    field: 'sequencingType',
+                    title: '测序类型',
+                    formatter: function(value, row, index) {
+                        return $.table.selectDictLabel(sequencetypeDatas, value);
+                     }
+                },
+                {
+                    field: 'sequencingNo',
+                    title: '测序No',
+                    visible: false
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        var currentUserId = [[${@permission.getPrincipalProperty('userId')}]];
+                        // 检查是否允许编辑、删除和导入样本操作
+                        var editAndRemove = (row.userId == currentUserId || currentUserId ==1);
+                        if (editAndRemove) {
+                        actions.push('<a class="btn btn-success btn-xs" href="javascript:void(0)" onclick="editPublicByProjectNo(\'' + row.projectNo + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs" href="javascript:void(0)" onclick="removePublicByProjectNo(\'' + row.projectNo + '\')"><i class="fa fa-remove"></i>删除</a> ');
+                        actions.push('<a class="btn btn-warning btn-xs" href="javascript:void(0)" onclick="importSampleByExperimentNo(\'' + row.experimentNo + '\', \'' + row.sequencingNo + '\')"><i class="fa fa-upload"></i>导入样本</a> ');
+                        }
+                        actions.push('<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="previewBySequencingNo(\'' + row.sequencingNo + '\')"><i class="fa fa-search"></i>测序管理</a> ');
+                        actions.push('<a class="btn btn-primary btn-xs" href="javascript:void(0)" onclick="preview(\'' + row.projectNo + '\')"><i class="fa fa-envelope"></i>项目详情</a> ');
+                        return actions.join('');
+                    }
+                }]
+
+            };
+            $.table.init(options);
+        });
+    		/*添加公共数据集*/ 
+    		function addPublic() {
+    		    var url = prefix + '/addPublic/';
+    		    $.modal.open("添加公共数据", url);
+    		}    		
+           
+    		/*编辑公共数据信息*/
+    		function editPublicByProjectNo(projectNo) {
+    		    var url = prefix + '/edit/' + projectNo;
+    		    $.modal.open("编辑公共数据信息", url);
+    		}
+    		
+    		/*删除公共数据信息*/
+    		function removePublicByProjectNo(projectNo) {
+    			$.modal.confirm("确定删除该条信息吗？", function() {
+    				var removeurl = prefix + '/remove';
+    				var data = { "projectNo": projectNo };
+    				$.operate.submit(removeurl, "post", "json", data);
+    			});
+    		}
+    		/*根据experimentNo导入样本信息*/
+    		function importSampleByExperimentNo(experimentNo,sequencingNo,formId, width, height) {
+                    table.set();
+                    var currentId = $.common.isEmpty(formId) ? 'importTpl' : formId;
+                    var _width = $.common.isEmpty(width) ? "400" : width;
+                    var _height = $.common.isEmpty(height) ? "260" : height;
+                    var importUrl = table.options.importUrl + '?experimentNo=' + experimentNo;
+                    top.layer.open({
+                        type: 1,
+                        area: [_width + 'px', _height + 'px'],
+                        fix: false,
+                        //不固定
+                        maxmin: true,
+                        shade: 0.3,
+                        title: '导入' + table.options.modalName + '样本数据',
+                        content: $('#' + currentId).html(),
+                        btn: ['<i class="fa fa-check"></i> 导入', '<i class="fa fa-remove"></i> 取消'],
+                        // 弹层外区域关闭
+                        shadeClose: true,
+                        btn1: function(index, layero){
+                            var file = layero.find('#file').val();
+                            if (file == '' || (!$.common.endWith(file, '.xls') && !$.common.endWith(file, '.xlsx'))) {
+                                $.modal.msgWarning("请选择后缀为 “xls”或“xlsx”的文件。");
+                                return false;
+                            }
+                            var index = top.layer.load(2, {shade: false});
+                            $.modal.disable();
+                            var formData = new FormData(layero.find('form')[0]);
+                            $.ajax({
+                                url: importUrl,
+                                data: formData,
+                                cache: false,
+                                contentType: false,
+                                processData: false,
+                                type: 'POST',
+                                success: function (result) {
+                                    if (result.code == web_status.SUCCESS) {
+                                    	$.modal.close(index);
+                                        $.modal.closeAll();
+                                        $.modal.alertSuccess(result.msg);
+                                        $.table.refresh();
+                                        // 调用自动将样本关联至测序实验
+                                        updateSequencingItem(experimentNo,sequencingNo);
+                                    } else if (result.code == web_status.WARNING) {
+                                    	$.modal.close(index);
+                                        $.modal.enable();
+                                        $.modal.alertWarning(result.msg)
+                                    } else {
+                                        $.modal.close(index);
+                                        $.modal.enable();
+                                        $.modal.alertError(result.msg);
+                                    }
+                                },
+                                complete: function () {
+                                	layero.find('#file').val('');
+                                }
+                            });
+                        }
+                    });
+                }
+    		function updateSequencingItem(experimentNo,sequencingNo) {
+    			var url = prefix3 + "/selectAllPublic";
+    		    $.ajax({
+    		        url: url,
+    		        type: "POST",
+    		        data: { "experimentNo": experimentNo,
+    		        	"sequencingNo": sequencingNo},
+    		        success: function(response) {
+    		            if (response.success) {
+    		                console.log("表更新成功");
+    		            }
+    		        }
+    		    });
+    		}
+    		/*测序管理信息*/
+    		function previewBySequencingNo(sequencingNo) {
+    		    var url = prefix3 + '/list8?sequencingNo='+sequencingNo;
+    		    $.modal.openTab("测序实验整理", url);
+    		}  
+    		/*查看项目信息*/
+    		function preview(projectNo) {
+    		    var url = prefix1 + '/previewPublic/' + projectNo;
+    		    $.modal.openTab("查看项目详情", url);
+    		}
+    		
+    </script>
+<!-- ##############################导入区域 #######################################-->
+<script id="importTpl" type="text/template">
+    <form enctype="multipart/form-data" class="mt20 mb10">
+        <div class="col-xs-offset-1">
+            <input type="file" id="file" name="file"/>
+            <div class="mt10 pt5">
+               <a onclick="$.table.importTemplate()" class="btn btn-default btn-xs"><i
+                    class="fa fa-file-excel-o"></i> 下载模板</a>
+            </div>
+            <font color="red" class="pull-left mt10">
+                提示：仅允许导入“xls”或“xlsx”格式文件！
+                               填写样本表请符合本系统中物种名称规则：人：human,小鼠：mus；如需增加物种请联系管理员。
+            </font>
+        </div>
+    </form>
+</script>
+</body>
+</html>

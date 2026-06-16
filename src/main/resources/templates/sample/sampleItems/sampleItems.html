@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('样本信息列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+                        <ul>
+                            <li>
+                                <label>项目No：</label>
+                                <input type="text" name="projectNo"/>
+                            </li>
+                            <li>
+                                <label>实验No：</label>
+                                <input type="text" name="experimentNo"/>
+                            </li>
+                            <li>
+                                <label>样本分组：</label>
+                                <input type="text" name="sampleGroup"/>
+                            </li>
+                            <li>
+                                <label>样本种属：</label>
+                                <input type="text" name="sampleGenus"/>
+                            </li>
+                            <li>
+                                <label>i7 INDEX NO：</label>
+                                <input type="text" name="i7INDEXNO"/>
+                            </li>
+                            <li>
+                                <label>i7 INDEX Sequences：</label>
+                                <input type="text" name="i7INDEXSequences"/>
+                            </li>
+                            <li>
+                                <label>i5 INDEX NO：</label>
+                                <input type="text" name="i5INDEXNO"/>
+                            </li>
+                            <li>
+                                <label>i5 INDEX Sequences：</label>
+                                <input type="text" name="i5INDEXSequences"/>
+                            </li>
+                            <li>
+                                <label>对应文件：</label>
+                                <input type="text" name="filename"/>
+                            </li>
+                            <li>
+                                <label>文件存放位置：</label>
+                                <input type="text" name="fileLocation"/>
+                            </li>
+                            <li>
+                                <label>用户ID：</label>
+                                <input type="text" name="userId"/>
+                            </li>
+                            <li>
+                                <label>部门ID：</label>
+                                <input type="text" name="deptId"/>
+                            </li>
+                            <li>
+                                <label>原始样本名称：</label>
+                                <input type="text" name="oldSampleName"/>
+                            </li>
+                            <li>
+                                <label>序号：</label>
+                                <input type="text" name="orderNum"/>
+                            </li>
+                            <li>
+                                <label>样本简称：</label>
+                                <input type="text" name="sampleName"/>
+                            </li>
+                            <li>
+                                <label>样本全称：</label>
+                                <input type="text" name="sampleFullname"/>
+                            </li>
+                            <li>
+                                <label>样本量：</label>
+                                <input type="text" name="sampleNum"/>
+                            </li>
+                            <li>
+                                <label>测序No：</label>
+                                <input type="text" name="sequencingNo"/>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="sample:sampleItems:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+                <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="sample:sampleItems:edit">
+                    <i class="fa fa-edit"></i> 修改
+                </a>
+                <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="sample:sampleItems:remove">
+                    <i class="fa fa-remove"></i> 删除
+                </a>
+                <a class="btn btn-warning" onclick="$.table.exportExcel()" shiro:hasPermission="sample:sampleItems:export">
+                    <i class="fa fa-download"></i> 导出
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+        var editFlag = [[${@permission.hasPermi('sample:sampleItems:edit')}]];
+        var removeFlag = [[${@permission.hasPermi('sample:sampleItems:remove')}]];
+        var prefix = ctx + "sample/sampleItems";
+
+        $(function() {
+            var options = {
+                url: prefix + "/list",
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                modalName: "样本信息",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'sampleNo',
+                    title: 'id',
+                    visible: false
+                },
+                {
+                    field: 'projectNo',
+                    title: '项目No'
+                },
+                {
+                    field: 'experimentNo',
+                    title: '实验No'
+                },
+                {
+                    field: 'sampleDescription',
+                    title: '样本描述'
+                },
+                {
+                    field: 'sampleGroup',
+                    title: '样本分组'
+                },
+                {
+                    field: 'sampleGenus',
+                    title: '样本种属'
+                },
+                {
+                    field: 'i7INDEXNO',
+                    title: 'i7 INDEX NO'
+                },
+                {
+                    field: 'i7INDEXSequences',
+                    title: 'i7 INDEX Sequences'
+                },
+                {
+                    field: 'i5INDEXNO',
+                    title: 'i5 INDEX NO'
+                },
+                {
+                    field: 'i5INDEXSequences',
+                    title: 'i5 INDEX Sequences'
+                },
+                {
+                    field: 'experimentType',
+                    title: '实验类型'
+                },
+                {
+                    field: 'filename',
+                    title: '对应文件'
+                },
+                {
+                    field: 'fileLocation',
+                    title: '文件存放位置'
+                },
+                {
+                    field: 'userId',
+                    title: '用户ID'
+                },
+                {
+                    field: 'deptId',
+                    title: '部门ID'
+                },
+                {
+                    field: 'oldSampleName',
+                    title: '原始样本名称'
+                },
+                {
+                    field: 'orderNum',
+                    title: '序号'
+                },
+                {
+                    field: 'sampleName',
+                    title: '样本简称'
+                },
+                {
+                    field: 'sampleFullname',
+                    title: '样本全称'
+                },
+                {
+                    field: 'sampleType',
+                    title: '样本类型'
+                },
+                {
+                    field: 'sampleNum',
+                    title: '样本量'
+                },
+                {
+                    field: 'remark',
+                    title: '备注'
+                },
+                {
+                    field: 'sequencingNo',
+                    title: '测序No'
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.sampleNo + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.sampleNo + '\')"><i class="fa fa-remove"></i>删除</a>');
+                        return actions.join('');
+                    }
+                }]
+            };
+            $.table.init(options);
+        });
+    </script>
+</body>
+</html>

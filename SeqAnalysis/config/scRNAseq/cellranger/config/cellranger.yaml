@@ -1,0 +1,35 @@
+# ==================== Cell Ranger 基本配置文件 ====================
+
+# Cell Ranger 软件配置
+cellranger:
+  software_path: "/home/liyinong/dbms/cellranger-6.1.2/cellranger"
+  localcores: 60
+  expect_cells: 5000
+  chemistry: "auto"
+
+# 参考基因组配置
+references:
+  # 基因表达参考基因组
+  gene_mum: "/home/liyinong/dbms/references/refdata-gex-GRCm39-2024-A"
+  gene_homo: "/home/liyinong/dbms/references/refdata-gex-GRCh38-2024-A"
+
+  # VDJ分析参考基因组
+  vdj_mum: "/home/nqs/DATA/refdata/refdata-cellranger-vdj-GRCm38-alts-ensembl-5.0.0"
+  vdj_homo: "/home/nqs/DATA/refdata/refdata-cellranger-vdj-GRCh38-alts-ensembl-5.0.0"
+
+# 分析配置
+analysis:
+  type: "gene"  # gene, TCR, 或 BCR
+  format: "fastq.gz"
+
+# 并行处理配置
+parallel_samples: 2
+
+# 物种映射配置
+species_mapping:
+  mus_musculus: "mum"
+  homo_sapiens: "homo"
+  mus: "mum"
+  human: "homo"
+  mm: "mum"
+  hs: "homo"

@@ -1,0 +1,132 @@
+package com.ruoyi.project.subAnalysis.subAnalysisItems.service.impl;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Service;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ruoyi.project.analysis.analysisitems.domain.AnalysisItems;
+import com.ruoyi.project.analysis.analysisitems.mapper.AnalysisItemsMapper;
+import com.ruoyi.project.subAnalysis.subAnalysisItems.domain.*;
+import com.ruoyi.project.subAnalysis.subAnalysisItems.mapper.SubAnalysisItemsMapper;
+import com.ruoyi.project.system.pipelines.domain.DaPipelines;
+import com.ruoyi.project.system.pipelines.mapper.DaPipelinesMapper;
+import com.ruoyi.project.system.process.domain.DaProcess;
+import com.ruoyi.project.system.process.mapper.DaProcessMapper;
+import com.ruoyi.project.view.anaSample.domain.SampleAnaRelation;
+import com.ruoyi.project.view.anaSample.mapper.SampleAnaRelationMapper;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@Service
+public class AnalysisValidator {
+
+    @Autowired
+    private SubAnalysisItemsMapper subAnalysisItemsMapper;
+    
+    @Autowired
+    private  SampleAnaRelationMapper sampleAnaRelationan;
+   
+    
+    public ValidationResult validate(String subAnalysisNo) throws IOException {
+        System.out.println("[INFO] 开始校验任务: " + subAnalysisNo);
+        
+        try {
+            // 1. 获取分析项信息
+            SubAnalysisItems subItem = subAnalysisItemsMapper.selectSubAnalysisItemsBySubAnalysisNo(Long.parseLong(subAnalysisNo));
+            if (subItem == null) {
+                throw new RuntimeException("未找到子分析项: " + subAnalysisNo);
+            }
+
+            // 2. 获取当前流程步骤
+            int currentStep = Integer.parseInt(subItem.getScript());
+            System.out.println("✅ 当前流程步骤: " + currentStep);   
+
+            // 3. 获取关联样本数据
+            SampleAnaRelation query = new SampleAnaRelation();
+            query.setAnalysisNo(subItem.getAnalysisNo());
+            List<SampleAnaRelation> relations = sampleAnaRelationan.selectSampleAnaRelationList(query);
+            System.out.println("🔍 获取到样本数: " + relations.size());
+
+            // 4. 执行状态校验
+            return validateStatus(relations, currentStep);
+            
+        } catch (NumberFormatException e) {
+            System.err.println("⚠️ 参数格式错误: " + e.getMessage());
+            return new ValidationResult(false, Collections.singletonList(
+                new InvalidSample("SYSTEM", "ERROR", "参数格式异常"))
+            );
+        } catch (Exception e) {
+            System.err.println("❌ 系统异常: " + e.getMessage());
+            return new ValidationResult(false, Collections.singletonList(
+                new InvalidSample("SYSTEM", "ERROR", "系统处理失败"))
+            );
+        }
+    }
+    private ValidationResult validateStatus(List<SampleAnaRelation> relations, int currentStep) {
+        List<InvalidSample> invalidSamples = new ArrayList<>();
+
+        for (SampleAnaRelation relation : relations) {
+            String status = relation.getStatus(); // 从status字段直接获取状态
+            String sampleId = String.valueOf(relation.getSampleAnaNo());
+
+            // 空值保护
+            if (status == null || StringUtils.isBlank(status)) {
+                invalidSamples.add(new InvalidSample(sampleId, "NULL", "状态值为空"));
+                continue;
+            }
+
+            // 格式校验
+            if (!status.matches("^\\d{3}_\\d{2}_\\d$")) {
+                invalidSamples.add(new InvalidSample(sampleId, status, "状态格式错误"));
+                continue;
+            }
+
+            // 解析状态要素
+            String[] parts = status.split("_");
+            int step = Integer.parseInt(parts[1]);
+            int stateValue = Integer.parseInt(parts[2]);
+
+            // 业务规则校验
+            boolean isValid = checkBusinessRule(currentStep, step, stateValue);
+            if (!isValid) {
+                String reason = generateReason(currentStep, step, stateValue);
+                invalidSamples.add(new InvalidSample(sampleId, status, reason));
+            }
+        }
+
+        System.out.println("📊 校验结果: 总样本数=" + relations.size() 
+            + " | 无效样本数=" + invalidSamples.size());
+        return new ValidationResult(invalidSamples.isEmpty(), invalidSamples);
+    }
+
+    // 核心校验规则
+    private boolean checkBusinessRule(int currentStep, int step, int stateValue) {
+        if (currentStep == 1) {
+            // 第一步允许0/1状态
+            return step >= 0 && (stateValue == 0 || stateValue == 1);
+        } else {
+            // 后续步骤必须完成前序步骤且状态为1
+            return step >= (currentStep - 1) && stateValue == 1;
+        }
+    }
+
+    // 生成错误原因
+    private String generateReason(int currentStep, int step, int stateValue) {
+        if (currentStep == 1) {
+            if (step < 0) return "步骤异常（要求≥00）";
+            if (stateValue != 0 && stateValue != 1) return "初始状态必须为0或1";
+        } else {
+            if (step < (currentStep - 1)) return String.format("步骤未完成（要求≥%02d）", currentStep-1);
+            if (stateValue != 1) return "状态未完成";
+        }
+        return "未知错误";
+    }    
+
+}

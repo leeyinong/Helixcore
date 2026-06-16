@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.sequencing.sequencingItems.mapper.SequencingItemsMapper">
+    
+    <resultMap type="SequencingItems" id="SequencingItemsResult">
+        <result property="sequencingNo"    column="sequencingNo"    />
+        <result property="sequencingDate"    column="sequencingDate"    />
+        <result property="sampleNubmer"    column="sampleNubmer"    />
+        <result property="submitter"    column="submitter"    />
+        <result property="sequencingPlatform"    column="sequencingPlatform"    />
+        <result property="contactName"    column="contactName"    />
+        <result property="email"    column="email"    />
+        <result property="phone"    column="phone"    />
+        <result property="organization"    column="organization"    />
+        <result property="address"    column="address"    />
+        <result property="userId"    column="user_id"    />
+        <result property="deptId"    column="dept_id"    />
+        <result property="sequencingType"    column="sequencingType"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+        <result property="back3"    column="back3"    />
+    </resultMap>
+
+    <sql id="selectSequencingItemsVo">
+        select sequencingNo, sequencingDate, sampleNubmer, submitter, sequencingPlatform, 
+        contactName, email, phone, organization, address, user_id, dept_id, sequencingType, 
+        back1, back2, back3 from sequencing_items s
+    </sql>
+
+    <select id="selectSequencingItemsList" parameterType="SequencingItems" resultMap="SequencingItemsResult">
+        <include refid="selectSequencingItemsVo"/>
+        <where>  
+<!--             <if test="sequencingDate != null "> and sequencingDate = #{sequencingDate}</if> -->
+			<if test="params.beginDate != null and params.beginDate != ''">
+			    AND date_format(sequencingDate,'%Y%m%d') &gt;= date_format(#{params.beginDate},'%Y%m%d')
+			</if>
+			<if test="params.endDate != null and params.endDate != ''">
+			    AND date_format(sequencingDate,'%Y%m%d') &lt;= date_format(#{params.endDate},'%Y%m%d')
+			</if>
+            <if test="sampleNubmer != null "> and sampleNubmer = #{sampleNubmer}</if>
+            <if test="submitter != null  and submitter != ''"> and submitter = #{submitter}</if>
+            <if test="sequencingPlatform != null  and sequencingPlatform != ''"> and sequencingPlatform = #{sequencingPlatform}</if>
+            <if test="contactName != null  and contactName != ''"> and contactName like concat('%', #{contactName}, '%')</if>
+            <if test="email != null  and email != ''"> and email = #{email}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="organization != null  and organization != ''"> and organization = #{organization}</if>
+            <if test="address != null  and address != ''"> and address = #{address}</if>
+            <if test="sequencingType != null  and sequencingType != ''"> and sequencingType = #{sequencingType}</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+            <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if>
+            <if test="back3 != null  and back3 != ''"> and back3 = #{back3}</if>
+            <!-- 数据范围过滤 -->
+		    ${params.dataScope}
+		    <if test="true"> 
+		        and back1 = 'FALSE'
+		    </if>
+        </where>
+        ORDER BY sequencingDate DESC
+    </select>
+    
+    <select id="selectSequencingItemsBySequencingNo" parameterType="Long" resultMap="SequencingItemsResult">
+        <include refid="selectSequencingItemsVo"/>
+        where sequencingNo = #{sequencingNo}
+    </select>
+    
+    <select id="selectSequencingItemsByProjectNo" parameterType="Long" resultMap="SequencingItemsResult">
+        <include refid="selectSequencingItemsVo"/>
+        where back3 = #{projectNo}
+    </select>    
+
+    <insert id="insertSequencingItems" parameterType="SequencingItems">
+        insert into sequencing_items
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sequencingNo != null">sequencingNo,</if>
+            <if test="sequencingDate != null">sequencingDate,</if>
+            <if test="sampleNubmer != null">sampleNubmer,</if>
+            <if test="submitter != null">submitter,</if>
+            <if test="sequencingPlatform != null">sequencingPlatform,</if>
+            <if test="contactName != null">contactName,</if>
+            <if test="email != null">email,</if>
+            <if test="phone != null">phone,</if>
+            <if test="organization != null">organization,</if>
+            <if test="address != null">address,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="sequencingType != null">sequencingType,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+            <if test="back3 != null">back3,</if>            
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sequencingNo != null">#{sequencingNo},</if>
+            <if test="sequencingDate != null">#{sequencingDate},</if>
+            <if test="sampleNubmer != null">#{sampleNubmer},</if>
+            <if test="submitter != null">#{submitter},</if>
+            <if test="sequencingPlatform != null">#{sequencingPlatform},</if>
+            <if test="contactName != null">#{contactName},</if>
+            <if test="email != null">#{email},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="organization != null">#{organization},</if>
+            <if test="address != null">#{address},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="sequencingType != null">#{sequencingType},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+            <if test="back3 != null">#{back3},</if>            
+         </trim>
+    </insert>
+
+    <update id="updateSequencingItems" parameterType="SequencingItems">
+        update sequencing_items
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sequencingDate != null">sequencingDate = #{sequencingDate},</if>
+            <if test="sampleNubmer != null">sampleNubmer = #{sampleNubmer},</if>
+            <if test="submitter != null">submitter = #{submitter},</if>
+            <if test="sequencingPlatform != null">sequencingPlatform = #{sequencingPlatform},</if>
+            <if test="contactName != null">contactName = #{contactName},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="organization != null">organization = #{organization},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="sequencingType != null">sequencingType = #{sequencingType},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+            <if test="back3 != null">back3 = #{back3},</if>
+        </trim>
+        where sequencingNo = #{sequencingNo}
+    </update>
+
+    <delete id="deleteSequencingItemsBySequencingNo" parameterType="Long">
+        delete from sequencing_items where sequencingNo = #{sequencingNo}
+    </delete>
+
+    <delete id="deleteSequencingItemsBySequencingNos" parameterType="String">
+        delete from sequencing_items where sequencingNo in 
+        <foreach item="sequencingNo" collection="array" open="(" separator="," close=")">
+            #{sequencingNo}
+        </foreach>
+    </delete>
+
+</mapper>

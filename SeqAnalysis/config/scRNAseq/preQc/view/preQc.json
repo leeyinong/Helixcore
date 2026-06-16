@@ -1,0 +1,69 @@
+{
+  "tools": [
+    {
+      "id": "fastqc",
+      "name": "FastQC",
+      "description": "A quality control tool for high throughput sequence data.",
+      "documentation": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/",
+      "parameters": [
+        {
+          "param": "--threads",
+          "type": "integer",
+          "required": true,
+          "default": 4,
+          "description": "Specifies the number of files which can be processedsimultaneously. Each thread will be allocated 250MB ofmemory so you shouldn't run more threads than youravailable memory will cope with, and not more than6 threads on a 32 bit machine adapter dimers containing UMI sequences."
+        },
+        {
+          "param": "--format",
+          "type": "enum",
+          "options": ["bam", "fastq"],
+          "default": "fastq",
+          "description": "Bypasses the normal sequence file format detection and forces the program to use the specified format. Validformats are bam,sam,bam_mapped,sam_mapped and fastq"
+        }
+      ]
+    },
+    {
+      "id": "MultiQC",
+      "name": "MultiQC",
+      "description": "Open-source tool to aggregate bioinformatic analyses results.",
+      "documentation": "https://multiqc.info/",
+      "parameters": [
+        {
+          "param": "--dir",
+          "type": "path",
+          "required": true,
+          "description": "Prepend directory to sample names"
+        },
+        {
+          "param": "--outdir",
+          "type": "path",
+          "default": "./",
+          "description": "Create report in the specified output directory. (TEXT)"
+        },
+        {
+          "param": "--template",
+          "type": "enum",
+          "options": ["default", "simple"],
+          "default": "default",
+          "description": "Report template to use. (default|gathered|geo|sections|simple)"
+        },
+        {
+          "param": "--title",
+          "type": "text",
+          "description": "Report title. Printed as page header, used for filename if not otherwise specified. (TEXT) "
+        },
+        {
+          "param": "--filename",
+          "type": "text",
+          "default": "multiqc_report.html",
+          "description": "Report filename. Use 'stdout' to print to standard out. (TEXT)"
+        },
+        {
+          "param": "--force",
+          "type": "boolean",
+          "description": "Overwrite any existing reports"
+        }
+      ]
+    }
+  ]
+}

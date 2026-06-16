@@ -1,0 +1,13 @@
+{
+  "tools": [
+    {
+      "id": "DESeq2",
+      "name": "DESeq2",
+      "description": "This is an R package for performing differential expression analysis (PMID: 25516281; last time I checked it’s been cited 30k times!). It can take read count data in various forms, one of those is read count tables from HTSeq-count. The tool provides simple command lines for formatting read count data, normalization, exploring variances between samples, and performing differential expression analysis. It is one of the tools widely used for RNA-seq data analysis and it also provide detailed manual which help make it more user-friendly",
+	  "documentation": "https://bioconductor.org/packages/release/bioc/html/DESeq2.html",
+	  "parameters": [
+      ]		
+    }
+
+  ]
+}

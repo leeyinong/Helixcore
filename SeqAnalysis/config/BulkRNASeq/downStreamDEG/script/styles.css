@@ -1,0 +1,300 @@
+/* ====================== 基础重置 ====================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+}
+
+/* ====================== 颜色变量定义 ====================== */
+:root {
+  --primary-blue: #2c3e50;
+  --accent-teal: #18bc9c;
+  --text-dark: #34495e;
+  --background-light: #f9f9f9;
+  --border-gray: #ecf0f1;
+}
+
+/* ====================== 主体结构 ====================== */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  align-items: stretch;
+}
+
+.main-container {
+  flex: 1;
+  margin-left: 280px;
+  width: calc(100% - 280px);
+  padding: 40px 50px;
+  min-width: 0;
+  background: var(--background-light);
+  min-height: 100vh;
+  overflow-y: auto;
+}
+
+.scientific-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ====================== 目录系统 ====================== */
+#TOC {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 280px;
+  height: 100vh;
+  background: white;
+  box-shadow: 3px 0 15px rgba(0,0,0,0.1);
+  padding: 20px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+#TOC ul, #TOC li {
+  list-style: none;
+  padding-left: 0;
+}
+
+#TOC > ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* 一级标题样式 */
+#TOC > ul > li.toc-h1 {
+  position: relative;
+  padding-left: 25px;
+  margin-bottom: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px dashed var(--border-gray);
+}
+
+#TOC > ul > li.toc-h1:last-child {
+  border-bottom: none;
+}
+
+#TOC > ul > li.toc-h1 > a {
+  font-weight: bold !important;
+  display: inline;
+  vertical-align: middle;
+  margin-left: 0;
+}
+
+/* 二级标题容器 */
+#TOC > ul > li.toc-h1 > .toc-h2-container {
+  padding-left: 15px;
+  margin: 8px 0;
+  border-left: 2px solid var(--accent-teal);
+  max-height: 1000px;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+#TOC > ul > li.toc-h1:not(.active) > .toc-h2-container {
+  max-height: 0;
+  overflow: hidden;
+}
+
+/* 二级标题样式 */
+.toc-h2-container li.toc-h2 {
+  padding: 5px 0;
+  position: relative;
+  list-style: none;
+}
+
+/* 链接通用样式 */
+#TOC a {
+  color: var(--text-dark);
+  text-decoration: none;
+  display: block;
+  padding: 6px 12px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  line-height: 1.4;
+  font-size: 0.95em;
+}
+
+#TOC .toc-h2 a:hover {
+  background: var(--accent-teal);
+  color: white;
+  transform: translateX(5px);
+}
+
+#TOC .toc-h1 a:hover {
+  background: transparent !important;
+  color: inherit !important;
+  transform: none !important;
+}
+
+#TOC .toc-h2 .toc-active {
+  background: var(--accent-teal) !important;
+  color: white !important;
+}
+
+#TOC .toc-h1 a {
+  background: transparent !important;
+}
+
+/* 折叠/展开指示器 - 修复图标显示问题 */
+#TOC > ul > li.toc-h1 > .toggle {
+  display: inline-block !important;
+  width: 16px;
+  height: 16px;
+  color: var(--primary-blue) !important;
+  font-size: 16px;
+  position: relative;
+  top: 2px;  /* 微调垂直位置 */
+  cursor: pointer;
+  transition: transform 0.2s;
+  margin-right: 8px;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+#TOC > ul > li.toc-h1.active > .toggle {
+  transform: rotate(90deg);
+}
+
+/* ====================== 主内容区样式 ====================== */
+/* 标题系统 */
+h1 {
+  color: var(--primary-blue);
+  border-bottom: 3px solid var(--accent-teal);
+  padding-bottom: 15px;
+  margin: 40px 0 30px;
+  font-size: 2.2em;
+}
+
+h2 {
+  color: var(--text-dark);
+  margin: 35px 0 20px;
+  font-size: 1.8em;
+  position: relative;
+  padding-left: 20px;
+}
+
+h2:before {
+  content: "▌";
+  color: var(--accent-teal);
+  position: absolute;
+  left: 0;
+}
+
+h3 {
+  color: var(--text-dark);
+  margin: 35px 0 20px;
+  font-size: 1.4em;
+  position: relative;
+  padding-left: 20px;
+}
+
+h3:before {
+  content: "▌";
+  color: var(--accent-teal);
+  position: absolute;
+  left: 0;
+  transform: scaleX(0.4);
+  opacity: 0.9;
+  height: 1.1em;
+  margin-top: 0.15em;
+}
+
+/* 科学图表容器 */
+.plot-container {
+  background: white;
+  border-radius: 8px;
+  padding: 25px;
+  margin: 20px 0;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+  border: 1px solid var(--border-gray);
+}
+
+/* 表格样式 */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 25px 0;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 12px rgba(0,0,0,0.08);
+}
+
+th {
+  background: var(--primary-blue);
+  color: white;
+  padding: 15px;
+  text-align: left;
+}
+
+td {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--border-gray);
+  text-align: left;
+}
+
+tr:hover {
+  background: #f8f9fa;
+}
+
+/* ====================== 响应式设计 ====================== */
+/* 移动端目录开关 */
+#toc-toggle {
+  position: fixed;
+  left: 20px;
+  top: 20px;
+  background: var(--primary-blue);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  z-index: 2000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  display: none;
+}
+
+@media (max-width: 1200px) {
+  body {
+    display: block;
+  }
+
+  #TOC {
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+
+  .toc-visible #TOC {
+    transform: translateX(0);
+  }
+
+  .main-container {
+    margin-left: 0;
+    padding: 30px;
+  }
+
+  /* MODIFIED: 移动端目录项缩进优化 */
+  #TOC > ul > li {
+    padding-left: 20px;
+  }
+
+  /* 显示移动端目录按钮 */
+  #toc-toggle {
+    display: block;
+  }
+}
+
+.note {
+    font-size: 0.85em;
+    color: #666666;
+    font-style: italic;
+    line-height: 1.4;
+    margin: 1.5em 0;
+    padding: 0.8em 1em;
+    background-color: #f8f9fa;
+    border-left: 3px solid #3498db;
+    border-radius: 0 4px 4px 0;
+}

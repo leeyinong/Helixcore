@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('流程列表')" />
+</head>
+<body class="gray-bg">
+     <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="formId">
+                    <div class="select-list">
+					    <ul>
+                            <li>
+                                <label>流程名称：</label>
+                                <input type="text" name="typeName"/>
+                            </li>
+							<li>
+								<a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+						        <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+					        </li>
+					    </ul>
+                    </div>
+                </form>
+            </div>
+
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="system:pipelines:add">
+                    <i class="fa fa-plus"></i> 添加
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('system:pipelines:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('system:pipelines:remove')}]];
+    var prefix = ctx + "system/pipelines";
+    var addByTypeNoFlag = [[${@permission.hasPermi('system:process:addByTypeNo')}]];
+    var handleUploadFlag = [[${@permission.hasPermi('system:process:handleUpload')}]];
+    var editFlag1 = [[${@permission.hasPermi('system:process:edit')}]];
+    var removeFlag1 = [[${@permission.hasPermi('system:process:remove')}]];
+    var prefix1 = ctx + "system/process";
+    $(function() {
+        var options = {
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            exportUrl: prefix + "/export",
+            sortName: 'back2',
+            sortOrder: 'asc',
+            detailView: true,
+            modalName: "系统流程",
+			onExpandRow : function(index, row, $detail) {
+				initChildTable(index, row, $detail);
+			},
+            columns: [{
+                checkbox: true
+            },
+            {
+                field: 'typeNo',
+                title: '数据类型id',
+                visible: false
+            },
+            {
+                field: 'typeName',
+                title: '数据类型名称'
+            },
+            {
+                field: 'back1',
+                title: '存放位置'
+            },
+            {
+                field: 'back2',
+                title: '流程编码'
+            },
+            {
+                title: '操作',
+                align: 'center',
+                formatter: function(value, row, index) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.typeNo + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                    actions.push('<a class="btn btn-warning btn-xs ' + addByTypeNoFlag +   '" href="javascript:void(0)" onclick="addByTypeNo(\'' + row.typeNo + '\')" ><i class="fa fa-plus"></i>添加步骤</a> ' );
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.typeNo + '\')"><i class="fa fa-remove"></i>删除</a>');
+                    return actions.join('');
+                }
+            }]
+        };
+        $.table.init(options);
+    });
+//#######################################################接子表步骤信息表#########################################################################################
+//#######################################################接子表步骤信息表#########################################################################################
+//#######################################################接子表步骤信息表#########################################################################################
+//#######################################################接子表步骤信息表#########################################################################################
+//#######################################################接子表步骤信息表#########################################################################################
+        initChildTable = function(index, row, $detail) {
+		var childTable = $detail.html('<table style="table-layout:fixed"></table>').find('table');
+        $(childTable).bootstrapTable({
+                url: prefix1+ "/listNo/"+row.typeNo,
+                createUrl: prefix + "/add",
+                updateUrl: prefix + "/edit/{id}",
+                removeUrl: prefix + "/remove",
+                exportUrl: prefix + "/export",
+                sortName: 'back2',
+                sortOrder: 'asc',
+                modalName: "流程步骤",
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'flowNo',
+                    title: '流程No',
+                    visible: false
+                },
+                {
+                    field: 'flowName',
+                    title: '流程名称'
+                },
+                {
+                    field: 'typeNo',
+                    title: '外键关联数据类型',
+                    visible: false
+                },
+                {
+                    field: 'scriptPath',
+                    title: '脚本文件路径',
+                    width: 300, 
+                    visible: false
+                },
+                {
+                    field: 'jsonPath',
+                    title: 'JSON文件路径',
+                    width: 300, 
+                    visible: false
+                },
+                {
+                    field: 'configPath',
+                    title: '参数文件路径',
+                    width: 300, 
+                    visible: false
+                },
+                {
+                    field: 'back1',
+                    title: '存放位置',
+                    width: 500, 
+                },
+                {
+                    field: 'back2',
+                    title: '步骤编码'
+                },
+                {
+                    title: '上传',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        actions.push('<a class="btn btn-warning btn-xs ' + handleUploadFlag + '" onclick="handleUpload(\'' + row.flowNo + '\', \'script\')" title="上传脚本文件"><i class="fa fa-file-text-o">脚本</i></a> ');
+                        actions.push('<a class="btn btn-primary btn-xs ' + handleUploadFlag + '" onclick="handleUpload(\'' + row.flowNo + '\', \'view\')" title="上传JSON文件"><i class="fa fa-file-image-o">JSON</i></a> ');
+                        actions.push('<a class="btn btn-info btn-xs ' + handleUploadFlag + '" onclick="handleUpload(\'' + row.flowNo + '\', \'config\')" title="上传参数文件"><i class="fa fa-file-code-o">参数</i></a> ');
+                        return actions.join('');
+                    }
+                },
+                {
+                    title: '操作',
+                    align: 'center',
+                    formatter: function(value, row, index) {
+                        var actions = [];
+                        actions.push('<a class="btn btn-success btn-xs ' + editFlag1 + '" href="javascript:void(0)" onclick="editProcessByNo(\'' + row.flowNo + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                        actions.push('<a class="btn btn-danger btn-xs ' + removeFlag1 + '" href="javascript:void(0)" onclick="removeProcessByNo(\'' + row.flowNo + '\')"><i class="fa fa-remove"></i>删除</a>');
+                        return actions.join('');
+                    }
+                }
+                ]
+		});  
+    };
+    
+	/*添加步骤信息*/
+	function addByTypeNo(typeNo) {
+	    var url = prefix1 + '/addByTypeNo/' + typeNo;
+	    $.modal.open("添加步骤", url);
+	}
+	
+	/*编辑步骤信息*/
+	function editProcessByNo(flowNo) {
+	    var url = prefix1 + '/edit/' + flowNo;
+	    $.modal.open("编辑步骤信息", url);
+	}
+	/*删除步骤信息*/
+	function removeProcessByNo(flowNo) {
+        var data = { "ids": flowNo.toString() };
+		$.modal.confirm("确定删除该步骤吗？", function() {
+			var removeurl = prefix1 + '/remove';
+			$.operate.submit(removeurl, "post", "json", data);
+		});
+	}
+	
+	function handleUpload(flowNo, dirType) {
+	    const fileInput = document.createElement('input');
+	    fileInput.type = 'file';
+	    fileInput.onchange = function() {
+	        const file = this.files[0];
+	        if (!file) return;
+
+	        const formData = new FormData();
+	        formData.append("file", file);
+	        formData.append("flowNo", flowNo);
+	        formData.append("dirType", dirType);
+
+	        $.ajax({
+	            url: prefix1 + "/upload",
+	            type: "POST",
+	            data: formData,
+	            processData: false,
+	            contentType: false,
+	            success: function(res) {
+	                $.modal.alertSuccess(res.msg);
+	                $('.bootstrap-table').bootstrapTable('refresh');
+	            },
+	            error: function(xhr) {
+	                $.modal.alertError(xhr.responseJSON?.msg || "上传失败");
+	            }
+	        });
+	    };
+	    fileInput.click();
+	}
+	
+	window.PathUtils = {
+		    join: (...parts) => parts
+		        .map(p => p.replace(/\\/g, '/'))
+		        .join('/')
+		        .replace(/\/+/g, '/'),
+
+		    normalize: (path) => path
+		        .replace(/\\/g, '/')
+		        .replace(/\/\//g, '/')
+		        .replace(/\/$/, '')
+		};
+</script>
+</body>
+</html>

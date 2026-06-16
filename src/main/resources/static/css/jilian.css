@@ -1,0 +1,16 @@
+.form-select-container {
+    display: flex;
+    flex-direction: row; /* 横向排列 */
+    justify-content: space-between; /* 元素之间的间隔 */
+    align-items: center; /* 垂直居中 */
+}
+
+.form-select {
+    flex: 1; /* 每个选择框占据相同的空间 */
+    margin-right: 10px; /* 右边距 */
+}
+
+/* 最后一个选择框不需要右边距 */
+.form-select:last-child {
+    margin-right: 0;
+}

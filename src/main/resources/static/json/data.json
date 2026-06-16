@@ -1,0 +1,426 @@
+{
+  "dataTypes": [
+    {
+      "id": "Bulk RNAseq",
+      "abbreviation": "BRNA001",
+      "name": "Bulk RNAseq",
+      "description": "大量转录组测序分析",
+      "workflows": [
+        {
+          "id": "preQC",
+          "abbreviation": "PreQc01",
+          "name": "Pre-QC",
+          "description": "测序原始数据比对前质控",
+          "tools": [
+            {
+              "id": "fastqc",
+              "name": "FastQC",
+              "description": "测序数据质量评估工具",
+              "documentation": "https://www.bioinformatics.babraham.ac.uk/projects/fastqc/",
+              "parameters": [
+                {
+                  "param": "--threads",
+                  "type": "integer",
+                  "required": true,
+                  "default": 4,
+                  "description": "使用的线程数"
+                },
+                {
+                  "param": "--format",
+                  "type": "enum",
+                  "options": ["bam", "fastq"],
+                  "default": "fastq",
+                  "description": "输入文件格式"
+                }
+              ]
+            },
+			{
+              "id": "Kraken2",
+              "name": "Kraken2",
+              "description": "评估数据中的微生物污染",
+              "documentation": "https://ccb.jhu.edu/software/kraken2/index.shtml",
+              "parameters": [
+                {
+                  "param": "--threads",
+                  "type": "integer",
+                  "required": true,
+                  "default": 1,
+                  "description": "使用的线程数"
+                },   			  
+                {
+                  "param": "--db",
+                  "type": "text",
+                  "required": true,
+				  "default": "k2_standard_20230605.tar.gz",
+                  "description": "指定预建数据库路径"
+                },              
+                {
+                  "param": "--confidence",
+                  "type": "integer",
+				  "default": "0",
+                  "description": "设置分类置信度阈值（默认 0），高于阈值的分类结果才被保留"
+                }
+              ]
+            },
+			{
+			  "id": "MultiQC",
+			  "name": "MultiQC",
+			  "description": "整合和可视化多种生物信息学分析的质量控制结果",
+			  "documentation": "https://multiqc.info/",
+			  "parameters": [
+				{
+				  "param": "--dir",
+				  "type": "path",
+				  "required": true,
+				  "description": "指定包含分析结果的输入目录路径"
+				},
+				{
+				  "param": "--outdir",
+				  "type": "path",
+				  "default": "./",
+				  "description": "设置报告输出目录（默认当前目录）"
+				},
+				{
+				  "param": "--template",
+				  "type": "enum",
+				  "options": ["default", "simple"],
+				  "default": "default",
+				  "description": "选择报告模板风格（默认/极简）"
+				},
+				{
+				  "param": "--title",
+				  "type": "text",
+				  "description": "自定义报告标题（默认显示MultiQC Report）"
+				},
+				{
+				  "param": "--filename",
+				  "type": "text",
+				  "default": "multiqc_report.html",
+				  "description": "指定输出文件名（需包含.html扩展名）"
+				},
+				{
+				  "param": "--force",
+				  "type": "boolean",
+				  "description": "强制覆盖已存在的报告文件"
+				}
+			  ]
+			}            
+          ]
+        },
+        {
+          "id": "alignment",
+          "abbreviation": "Align02",
+          "name": "Alignment and Quantification",
+          "description": "参考基因组比对流程",
+          "tools": [
+			{
+			  "id": "Trimmomatic",
+			  "name": "Trimmomatic",
+			  "description": "用于Illumina测序数据的质量控制和适配器修剪",
+			  "documentation": "http://www.usadellab.org/cms/?page=trimmomatic",
+			  "parameters": [
+				{
+				  "param": "ILLUMINACLIP",
+				  "type": "text",
+				  "required": true,
+				  "description": "指定适配器文件路径及允许的错配数（格式：适配器文件:种子错配:末端错配:最小匹配长度）"
+				},
+				{
+				  "param": "SLIDINGWINDOW",
+				  "type": "text",
+				  "default": "4:20",
+				  "description": "滑动窗口裁剪（格式：窗口大小:平均质量阈值，如4:20）"
+				},
+				{
+				  "param": "LEADING",
+				  "type": "integer",
+				  "default": 3,
+				  "description": "切除起始端质量低于此阈值的碱基"
+				},
+				{
+				  "param": "TRAILING",
+				  "type": "integer",
+				  "default": 3,
+				  "description": "切除末端质量低于此阈值的碱基"
+				},
+				{
+				  "param": "MINLEN",
+				  "type": "integer",
+				  "default": 36,
+				  "description": "保留长度大于此值的reads"
+				},
+				{
+				  "param": "THREADS",
+				  "type": "integer",
+				  "default": 1,
+				  "description": "使用的并行线程数"
+				}
+			  ]
+			},
+			{
+			  "id": "STAR",
+			  "name": "STAR",
+			  "description": "超高速RNA-seq数据基因组比对工具",
+			  "documentation": "https://github.com/alexdobin/STAR",
+			  "parameters": [
+				{
+				  "param": "--genomeDir",
+				  "type": "path",
+				  "required": true,
+				  "description": "预构建的基因组索引目录路径"
+				},
+				{
+				  "param": "--readFilesIn",
+				  "type": "path",
+				  "required": true,
+				  "description": "输入FASTQ文件路径（单端或双端，逗号分隔）"
+				},
+				{
+				  "param": "--outFileNamePrefix",
+				  "type": "text",
+				  "default": "./",
+				  "description": "输出文件前缀"
+				},
+				{
+				  "param": "--runThreadN",
+				  "type": "integer",
+				  "default": 1,
+				  "description": "并行线程数"
+				},
+				{
+				  "param": "--outSAMtype",
+				  "type": "enum",
+				  "options": ["SAM", "BAM"],
+				  "default": "SAM",
+				  "description": "输出比对格式（SAM/BAM）"
+				},
+				{
+				  "param": "--quantMode",
+				  "type": "text",
+				  "description": "定量模式（例如：GeneCounts 用于基因计数）"
+				}
+			  ]
+			},
+			{
+			  "id": "featureCounts",
+			  "name": "featureCounts",
+			  "description": "从比对结果中统计基因/外显子水平的表达量",
+			  "documentation": "http://subread.sourceforge.net/",
+			  "parameters": [
+				{
+				  "param": "-a",
+				  "type": "path",
+				  "required": true,
+				  "description": "基因注释文件路径（GTF/GFF格式）"
+				},
+				{
+				  "param": "-o",
+				  "type": "text",
+				  "default": "counts.txt",
+				  "description": "输出计数文件路径"
+				},
+				{
+				  "param": "-T",
+				  "type": "integer",
+				  "default": 1,
+				  "description": "使用的CPU线程数"
+				},
+				{
+				  "param": "-t",
+				  "type": "text",
+				  "default": "exon",
+				  "description": "统计的feature类型（默认：exon）"
+				},
+				{
+				  "param": "-g",
+				  "type": "text",
+				  "default": "gene_id",
+				  "description": "用于分组计数的属性（默认：gene_id）"
+				},
+				{
+				  "param": "-p",
+				  "type": "boolean",
+				  "description": "启用paired-end数据计数模式"
+				}
+			  ]
+			}
+          ]
+        },
+        {
+          "id": "PostQc",
+          "abbreviation": "PostQc03",
+          "name": "PostQc",
+          "description": "比对后质控",
+          "tools": [
+          ]
+        },
+        {
+          "id": "DownstreamAnalysis",
+          "abbreviation": "Dstream04",
+          "name": "Downstream Analysis",
+          "description": "参考基因组比对流程",
+          "tools": [
+            {
+              "id": "trimmomatic",
+              "name": "Trimmomatic",
+              "description": "测序数据过滤工具",
+              "parameters": [
+                {
+                  "param": "ILLUMINACLIP",
+                  "type": "string",
+                  "required": true,
+                  "example": "TruSeq3-PE.fa:2:30:10",
+                  "description": "接头序列文件路径及参数"
+                },
+                {
+                  "param": "MINLEN",
+                  "type": "integer",
+                  "default": 36,
+                  "description": "保留reads的最小长度"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "Report",
+          "abbreviation": "Report05",
+          "name": "Report",
+          "description": "参考基因组比对流程",
+          "tools": [
+            {
+              "id": "trimmomatic",
+              "name": "Trimmomatic",
+              "description": "测序数据过滤工具",
+              "parameters": [
+                {
+                  "param": "ILLUMINACLIP",
+                  "type": "string",
+                  "required": true,
+                  "example": "TruSeq3-PE.fa:2:30:10",
+                  "description": "接头序列文件路径及参数"
+                },
+                {
+                  "param": "MINLEN",
+                  "type": "integer",
+                  "default": 36,
+                  "description": "保留reads的最小长度"
+                }
+              ]
+            }
+          ]
+        }			
+      ]
+    },
+    {
+      "id": "scRNAseq",
+      "abbreviation": "scRNA002",
+      "name": "Single Cell RNA-seq",
+      "description": "单细胞转录组测序分析",
+      "workflows": [
+        {
+          "id": "upstream",
+          "name": "上游分析",
+          "description": "原始数据处理与细胞过滤",
+          "tools": [
+            {
+              "id": "cellranger",
+              "name": "Cell Ranger",
+              "description": "10X Genomics官方分析套件",
+              "parameters": [
+                {
+                  "param": "--id",
+                  "type": "string",
+                  "required": true,
+                  "description": "运行ID"
+                },
+                {
+                  "param": "--fastqs",
+                  "type": "path",
+                  "required": true,
+                  "description": "原始数据目录路径"
+                }
+              ]
+            },
+            {
+              "id": "seurat",
+              "name": "Seurat",
+              "description": "单细胞分析R包",
+              "parameters": [
+                {
+                  "param": "min.cells",
+                  "type": "integer",
+                  "default": 3,
+                  "description": "基因最少表达细胞数"
+                },
+                {
+                  "param": "min.features",
+                  "type": "integer",
+                  "default": 200,
+                  "description": "细胞最少检测基因数"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "downstream",
+          "name": "下游分析",
+          "description": "细胞分群与注释",
+          "tools": [
+            {
+              "id": "scanpy",
+              "name": "Scanpy",
+              "description": "单细胞分析Python库",
+              "parameters": [
+                {
+                  "param": "n_neighbors",
+                  "type": "integer",
+                  "default": 15,
+                  "description": "UMAP邻域数"
+                },
+                {
+                  "param": "resolution",
+                  "type": "float",
+                  "default": 0.5,
+                  "description": "聚类分辨率参数"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wgs",
+      "name": "Whole Genome Sequencing",
+      "description": "全基因组测序分析",
+      "workflows": [
+        {
+          "id": "variant_calling",
+          "name": "变异检测",
+          "tools": [
+            {
+              "id": "gatk",
+              "name": "GATK",
+              "description": "基因组分析工具包",
+              "parameters": [
+                {
+                  "param": "--emit-ref-confidence",
+                  "type": "enum",
+                  "options": ["NONE", "GVCF"],
+                  "default": "GVCF"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "version": "1.2.0",
+    "updateDate": "2023-11-05",
+    "author": "生物信息平台团队"
+  }
+}

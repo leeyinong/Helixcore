@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('新建分析任务')" />
+        <link href="../static/css/detail.css" th:href="@{/css/detail.css}" rel="stylesheet"/>
+        <link href="../static/css/jilain.css" th:href="@{/css/jilian.css}" rel="stylesheet"/>
+    <style>
+        #analysisDescription {
+            white-space: pre-wrap; /* 保持换行符，并保持自动换行 */
+        }
+        #analysisDescription {
+            font-family: 'Arial', sans-serif;
+            font-size: 1.2em;
+            color: #333;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            #analysisDescription {
+                font-size: 1.2em;
+            }
+        }        
+    </style>
+</head>
+<body class="gray-bg">
+	<div id="analysisNoValue" th:text="${analysisNo}" style="display: none;">analysisNo</div>
+    <div class="container-div">
+        <div class="row">
+        <div class="col-sm-12 select-table">
+         <h3 id="analysisDescription" align="left"></h3>
+        </div>
+          <div class="col-sm-12 search-collapse">
+            <div class="select-list">
+                <ul>
+                    <li class="mb-3">
+
+                    </li>
+					<li class="mb-3">
+<!-- 					    <select class="form-select" id="dataTypeSelect"> -->
+<!-- 					        <option selected disabled>选择实验数据类型</option> -->
+<!-- 					    </select> -->
+		                <select class="form-control" id="pipelineSelect" name="typeNo">
+		                    <option value="">请选择流程</option>
+		                </select>					    
+					</li>
+					<li class="mb-3" id="processSelectContainer">
+<!-- 					    <select class="form-select" id="processSelect"> -->
+<!-- 					        <option selected disabled>选择分析流程</option> -->
+<!-- 					    </select> -->
+		                <select class="form-control" id="processSelect" name="processId" disabled>
+		                    <option value="">请先选择流程</option>
+		                </select>
+					</li>
+                    <li id="parameterForm"></li>
+                    <li>
+                        <button class="btn btn-success" id="saveParametersBtn" onclick = "redirectToSoftwarePage()"><i class="fa fa-plus"></i> 创建</button>
+                        <button class="btn btn-info" id="saveParametersBtn" onclick = "previewByAnalysisNo()"><i class="fa fa-barcode"></i> 样本整理</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+	        <div class="btn-group-sm" id="toolbar" role="group">
+	        </div>
+                <div class="col-sm-12 select-table table-striped">
+                    <table id="bootstrap-table-view5"></table>
+                </div>
+        </div>
+    </div>
+    <th:block th:include="include :: footer" />
+    <th:block th:include="include :: jquery-cxselect-js" />
+    <script th:inline="javascript">
+        var runStatusDatas = [[${@dict.getType('sub_analysis_status')}]];
+        var prefix = ctx + "subAnalysis/subAnalysisItems";
+        var prefix2 = ctx + "subAnalysis/downLoad";
+        var prefix1 = ctx + "analysis/analysisitems";
+        var prefix3 = ctx + "view/sample";
+        var prefix4 = ctx + "system/pipelines";
+        var prefix5 = ctx + "system/process";
+        var list6 = [[${list6}]];
+        var list7 = [[${list7}]];
+//         $(function() {
+//             // 生成分析任务描述
+//             var description = list6.map(function(item) {
+//                 return "    分析项目编号：" + item.back1 + "   创建时间：" + item.analysisDate + "   开始时间：" + item.startDate +
+//                        "   结束时间：" + item.endTime + "\n\n    分析项目描述:   " + item.analysisContent;
+//             }).join("\n\n");
+
+//             $('#analysisDescription').text(description);
+//         });
+		$(function() {
+		    // 统计样本数量和项目、实验信息
+		    var sampleCount = list7.length;
+		    var projectExperiments = {};
+		
+		    list7.forEach(function(item) {
+		        var projectName = item.projectName || '未知项目';
+		        var experimentName = item.experimentName || '未知实验';
+		
+		        if (!projectExperiments[projectName]) {
+		            projectExperiments[projectName] = {};
+		        }
+		
+		        if (!projectExperiments[projectName][experimentName]) {
+		            projectExperiments[projectName][experimentName] = 0;
+		        }
+		
+		        projectExperiments[projectName][experimentName]++;
+		    });
+		
+		    // 生成统计信息段落
+		    var formattedStats = "本项目共选择样本 " + sampleCount + " 个，样本研究项目和实验来源如下（点击【样本整理】查看详情）：";
+		    var projectList = [];
+		
+		    for (var project in projectExperiments) {
+		        var experiments = [];
+		        for (var experiment in projectExperiments[project]) {
+		            experiments.push("实验: " + experiment + ", 样本数: " + projectExperiments[project][experiment]);
+		        }
+		        projectList.push("\n   【" + project + "】   " + experiments.join("；"));
+		    }
+		
+		    formattedStats += "\n" + projectList.join("\n");
+		
+		    // 生成分析任务描述
+		    var description = list6.map(function(item) {
+		        return "    数据分析项目编号：" + item.back1 + "，创建时间：" + item.analysisDate + "。";
+		    }).join("\n\n");
+		
+		    // 将格式化后的统计信息添加到描述中
+		    description = description + "" + formattedStats;
+		
+		    $('#analysisDescription').text(description);
+		});
+
+        $(function() {
+            var options = {
+            	id: "bootstrap-table1",
+                pagination: false,
+		        showSearch: false,
+                showRefresh: false,
+                showToggle: false,
+                showColumns: false,
+                data:[[${list6}]],
+                columns: [{
+                    checkbox: true
+                },
+                {
+                    field: 'analysisNo',
+                    title: '分析项目No'
+                },
+                {
+                    field: 'analysisDate',
+                    title: '创建时间'
+                },
+                {
+                    field: 'startDate',
+                    title: '开始时间'
+                },
+                {
+                    field: 'endTime',
+                    title: '结束时间'
+                },
+                {
+                    field: 'analysisContent',
+                    title: '项目描述'
+                }]
+            };
+            $.table.init(options);
+        });
+        $(function() {
+            var options = {
+            		id: "bootstrap-table-view5",
+            		uniqueId: 'subAnalysisNo', 
+            		pagination: true,
+    		        showSearch: false,
+    		        sidePagination: "server",
+//                     showRefresh: false,
+//                     showToggle: false,
+//                     showColumns: false,
+//             		data:[[${list5}]],
+    				method: 'GET', // 强制使用 GET 请求
+    				url: prefix3 + "/ajaxList5", // 动态数据接口
+    			    queryParams: function(params) {  
+    			        return $.extend({}, params, {
+    	                    pageSize: params.limit,
+    	                    pageNum: (params.offset / params.limit) + 1,
+    			            analysisNo: $("#analysisNoValue").text().trim()  
+    			        });
+    			    }, 
+                    updateUrl: prefix + "/edit/{id}",
+                    removeUrl: prefix + "/remove",
+                    columns: [{
+                        checkbox: true
+                    },
+                    {
+                        field: 'subAnalysisNo',
+                        title: '分析任务No',
+                        visible: false
+                    },
+                    {
+                        field: 'analysisNo',
+                        title: '分析项目No',
+                        visible: false
+                    },
+                    {
+                        field: 'analysisProName',
+                        title: '分析项目编号',
+                        visible: false
+                    },
+                    {
+                        field: 'back3',
+                        title: '分析项目编号'
+                    },
+                    {
+                        field: 'back1',
+                        title: '流程'
+                    },
+                    {
+                        field: 'back2',
+                        title: '步骤 '
+                    },
+                    {
+                        field: 'script',
+                        title: '步骤编号',
+                        visible: false
+                    },
+                    {
+                        field: 'runTime',
+                        title: '执行时间'
+                    },
+                    {
+                        field: 'endTime',
+                        title: '结束时间'
+                    },
+                    {
+                        field: 'statusSummary',
+                        title: '分析状态',
+                        formatter: function(value) {
+                            // 颜色高亮：成功-绿，失败-红，待执行-黄
+                            return value
+                                .replace('成功', '<span style="color:#28a745">成功</span>')
+                                .replace('失败', '<span style="color:#dc3545">失败</span>')
+                                .replace('待执行', '<span style="color:#ffc107">待执行</span>');
+                        }
+                    },
+                    {
+                        field: 'runStatus',
+                        title: '执行状态',
+                        formatter: function(value, row, index) {
+                           return $.table.selectDictLabel(runStatusDatas, value);
+                        }
+                    },
+                    {
+                        title: '操作',
+                        align: 'left',
+                        width:300,
+                        formatter: function(value, row, index) {
+                            var actions = [];
+                            actions.push('<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.subAnalysisNo + '\')"><i class="fa fa-search"></i>查看</a> ');
+                            actions.push('<a class="btn btn-success btn-xs" href="javascript:void(0)" onclick="runScript(' + row.subAnalysisNo + ')"><i class="fa fa-edit"></i>运行</a> ');
+                            actions.push('<a class="btn btn-warning btn-xs" href="javascript:void(0)"  onclick="downLoad(' + row.subAnalysisNo + ')" ><i class="fa fa-download"></i>下载</a> ' );
+                            actions.push('<a class="btn btn-danger btn-xs" href="javascript:void(0)" onclick="deleteFile(\'' + row.subAnalysisNo + '\')"><i class="fa fa-remove"></i>删除</a>');
+                            return actions.join('');
+                        }
+                    }]
+                };
+            $.table.init(options);
+        });
+//         下载
+        function downLoad(subAnalysisNo) {
+            const downloadUrl = prefix2 + '/downLoad/' + subAnalysisNo;
+
+            // 发起GET请求
+            fetch(downloadUrl, {
+                method: 'GET', // 使用GET方法
+            })
+            .then(response => {
+                if (response.ok) {
+                    // 文件下载成功
+                    return response.blob().then(blob => {
+                        const contentDisposition = response.headers.get('Content-Disposition');
+                        let fileName = 'download.zip'; // 默认文件名
+
+                        // 解析Content-Disposition头中的文件名
+                        if (contentDisposition) {
+                            const fileNameMatch = contentDisposition.match(/filename\*=UTF-8''(.+)/);
+                            if (fileNameMatch && fileNameMatch.length > 1) {
+                                fileName = decodeURIComponent(fileNameMatch[1]);
+                            } else {
+                                const simpleFileNameMatch = contentDisposition.match(/filename="(.+)"/);
+                                if (simpleFileNameMatch && simpleFileNameMatch.length > 1) {
+                                    fileName = simpleFileNameMatch[1];
+                                }
+                            }
+                        }
+
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        a.download = fileName; // 使用解析出的文件名
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    });
+                } else {
+                    // 下载失败，处理错误
+                    return response.text().then(text => {
+                        throw new Error(`Download failed: ${text}`);
+                    });
+                }
+            })
+            .catch(error => {
+                // 网络错误或其他错误
+                console.error('Download error:', error);
+                alert(error.message);
+            });
+        }        
+        
+//         运行
+		function runScript(subAnalysisNo) {
+		    const $table = $('#bootstrap-table-view5'); // 替换为你的表格ID
+		    const row = $table.bootstrapTable('getRowByUniqueId', subAnalysisNo);
+		    let requestSuccess = false; 
+		 	// 1. 禁用按钮
+		    if (row && row.runStatus === "2") {
+		        layer.msg('任务正在运行中，请勿重复操作', { icon: 0 });
+		        return;
+		    }
+// 		    layer.load(2);
+		    // 2. 启动SSE监听
+		    const eventSource = new EventSource(prefix + '/status/' + subAnalysisNo);
+		    
+		    // 3. 消息处理
+		    eventSource.onmessage = e => {
+		        const data = JSON.parse(e.data);
+		        console.log('收到状态更新:', data);
+		        $table.bootstrapTable('refresh');
+		    };
+		    fetch(prefix + '/runScript/' + subAnalysisNo, {
+		        method: 'POST',
+		        headers: {
+		            'Content-Type': 'application/json',
+		            'X-CSRF-TOKEN': $("meta[name='csrf-token']").attr('content')
+		        }
+		    })
+		    .then(response => {
+		        return response.json().then(data => ({
+		            httpStatus: response.status,
+		            code: data.code,
+		            msg: data.msg,
+		            data: data.data
+		        }));
+		    })
+		    .then(({ httpStatus, code, msg, data }) => {
+		        layer.closeAll('loading');
+		        requestSuccess = true; 
+		        // ========== 成功状态处理 ==========
+		        if (httpStatus === 200) {
+		            if (msg === "所有样本已完成") {
+		                showCompleteAlert(msg);
+		                $table.bootstrapTable('refresh');
+		            } else if (msg === "任务已完成") {
+		                showTaskAlert(msg, data);
+// 		                $table.bootstrapTable('refresh');
+		            }
+		        }
+		
+		        // ========== 业务错误处理 ==========
+		        else if (httpStatus === 412) { // 前置步骤校验失败
+		            showPrecheckAlert(msg, data);
+		            $table.bootstrapTable('refresh'); 
+		        }
+		
+		        // ========== 系统错误处理 ==========
+		        else if (code === 500) {
+		            layer.msg(msg || "系统错误", { icon: 2 });
+		        }
+		    })
+		    .catch(error => {
+		    	requestSuccess = false;
+		        layer.msg("网络连接异常", { icon: 2 });
+		    })
+		    .finally(() => {
+		        layer.closeAll('loading');
+		    });
+		}
+		
+		// -------------------- 弹窗组件 --------------------
+		// 1. 全完成弹窗
+		function showCompleteAlert(msg) {
+		    layer.open({
+		        content: `<div class="p-3 text-center">
+		            <i class="fa fa-check-circle text-success fa-2x"></i>
+		            <div class="mt-2">${msg}</div>
+		        </div>`,
+		        btn: ['关闭'],
+		        area: '400px'
+		    });
+		}
+		
+		// 2. 任务启动弹窗
+		function showTaskAlert(msg, filePath) {
+		    layer.open({
+		        content: `<div class="p-3">
+		            <i class="fa fa-play-circle text-primary"></i>
+		            <span class="ml-2">${msg}</span>
+		            <div class="mt-3">
+		                <label>临时文件路径：</label>
+		                <code 
+		                style="display: block; max-width: 480px; overflow-x: auto; white-space: nowrap; padding: 4px 8px; background: #f3f3f3; border-radius: 3px;">
+		                ${filePath || '未生成文件'}</code>
+				        </div>`,
+				        btn: ['关闭'],
+				        area: '500px'
+		    });
+		}
+		
+		// 3. 前置校验失败弹窗
+		function showPrecheckAlert(msg, samples) {
+		    const content = `
+		        <div class="p-3">
+		            <div class="text-danger mb-3">
+		                <i class="fa fa-exclamation-triangle"></i> ${msg}
+		            </div>
+		            <table class="table">
+		                <thead>
+		                    <tr><th>样本编号</th><th>状态</th><th>原因</th></tr>
+		                </thead>
+		                <tbody>
+		                    ${(samples || []).map(s => `
+		                        <tr>
+		                            <td>${s.sampleNo}</td>
+		                            <td><span class="badge bg-danger">${s.currentStatus}</span></td>
+		                            <td>${s.requiredCondition}</td>
+		                        </tr>
+		                    `).join('')}
+		                </tbody>
+		            </table>
+		        </div>
+		    `;
+		    layer.open({ content, area: ['700px', '400px'], btn: ['关闭'] });
+		}
+        
+        
+		function deleteFile(subAnalysisNo) {
+		    // 1. 构造校验URL
+		    var checkUrl = prefix2 + '/checkNextSteps/' + subAnalysisNo;
+		
+		    // 2. 发起校验请求
+		    fetch(checkUrl, {
+		        method: 'GET',
+		        headers: {
+		            'Content-Type': 'application/json'
+		        }
+		    })
+		    .then(response => response.json())
+		    .then(data => {
+		        // 3. 校验失败（存在后续步骤）
+		        if (data.hasNextSteps) {
+		            $.modal.msgWarning("当前步骤存在后续流程，请先删除后续步骤！");
+		            return Promise.reject('存在后续步骤');
+		        }
+		
+		        // 4. 校验通过，弹出删除确认对话框
+		        return new Promise((resolve, reject) => {
+		            layer.confirm('删除步骤时，该步骤下的结果文件会同时全部清除，是否确定删除？', {
+		                icon: 3,
+		                title: '删除确认',
+		                btn: ['确定', '取消']
+		            }, function(confirmIndex) {
+		                layer.close(confirmIndex);
+		                resolve(); // 用户点击确定
+		            }, function(confirmIndex) {
+		                reject('用户取消'); // 用户点击取消
+		            });
+		        });
+		    })
+		    .then(() => {
+		        // 5. 用户确认后执行删除
+		        var deleteUrl = prefix2 + '/deleteFile/' + subAnalysisNo;
+		        return fetch(deleteUrl, { method: 'GET' });
+		    })
+		    .then(response => {  	
+		        if (response.ok) {
+		            $.modal.msgSuccess("删除成功");
+		            location.reload();
+		        } else {
+		            $.modal.msgError("删除失败");
+		        }
+		    })
+		    .catch(error => {
+		        if (error === '用户取消') {
+		            // 静默处理取消操作
+		        } else if (error !== '存在后续步骤') {
+		            console.error('Delete error:', error);
+		            $.modal.msgError('操作过程中发生错误');
+		        }
+		    });
+		}        
+// 		function deleteFile(subAnalysisNo) {
+// 		    // 1. 构造校验URL
+// 		    var checkUrl = prefix2 + '/checkNextSteps/' + subAnalysisNo;
+		
+// 		    // 2. 构造删除URL
+// 		    var deleteUrl = prefix2 + '/deleteFile/' + subAnalysisNo;
+		
+// 		    // 3. 发起校验请求
+// 		    fetch(checkUrl, {
+// 		        method: 'GET',
+// 		        headers: {
+// 		            'Content-Type': 'application/json'
+// 		        }
+// 		    })
+// 		    .then(response => response.json())
+// 		    .then(data => {
+// 		        if (data.hasNextSteps) {
+// 		            $.modal.msgWarning("当前步骤存在后续流程，请先删除后续步骤！");
+// 		            return Promise.reject('存在后续步骤');
+// 		        }
+		        
+// 		        // 4. 执行删除请求（保持原有GET方式）
+// 		        return fetch(deleteUrl, {
+// 		            method: 'GET' // 根据实际后端实现选择GET/DELETE
+// 		        });
+// 		    })
+// 		    .then(response => {
+// 		        if (response.ok) {
+// 		            $.modal.msgSuccess("删除成功");
+// 		            location.reload();
+// 		        } else {
+// 		            $.modal.msgError("删除失败");
+// 		        }
+// 		    })
+// 		    .catch(error => {
+// 		        if (error !== '存在后续步骤') {
+// 		            console.error('Delete error:', error);
+// 		            $.modal.msgError('操作过程中发生错误');
+// 		        }
+// 		    });
+// 		}
+        
+//         document.addEventListener('DOMContentLoaded', function() {
+//             fetch('/json/data.json')
+//             .then(response => response.json())
+//             .then(data => {
+//                 // 初始化数据类型选择
+//                 const dataTypeSelect = document.getElementById('dataTypeSelect');
+//                 data.dataTypes.forEach(type => {
+//                     const option = document.createElement('option');
+//                     option.value = type.id;
+//                     option.textContent = type.name;
+//                     dataTypeSelect.appendChild(option);
+//                 });
+
+//                 // 数据类型选择变化事件
+//                 dataTypeSelect.addEventListener('change', function() {
+//                     const processSelect = document.getElementById('processSelect');
+//                     processSelect.innerHTML = '<option selected disabled>选择分析流程</option>';
+                    
+//                     // 加载当前数据类型下的分析流程
+//                     const selectedType = data.dataTypes.find(t => t.id === this.value);
+//                     selectedType.workflows.forEach(workflow => {  
+//                         const option = document.createElement('option');
+//                         option.value = workflow.id;  
+//                         option.textContent = workflow.name;  
+//                         processSelect.appendChild(option);
+//                     });
+//                 });
+//             })
+//             .catch(error => console.error('Error loading JSON:', error));
+//         });
+
+//         function redirectToSoftwarePage() {
+//             const dataTypeId = document.getElementById('dataTypeSelect').value;
+//             const processId = document.getElementById('processSelect').value;
+//             const analysisNum  = list6[0].back1;
+//             const analysisNo  = list6[0].analysisNo;
+//             // 构造跳转URL，包含查询参数
+// 		    var url = prefix1 + '/redirectToSoftwarePage/?dataTypeId=' + encodeURIComponent(dataTypeId) + '&processId=' 
+// 		    		+ encodeURIComponent(processId) + '&analysisNum=' + encodeURIComponent(analysisNum) + '&analysisNo=' + encodeURIComponent(analysisNo);
+// 		    $.modal.open("分析流程详情", url);
+//         }
+        
+        function redirectToSoftwarePage() {
+            // 1. 获取用户选择的值
+		    const typeNo = $('#pipelineSelect').val();  
+		    const flowNo = $('#processSelect').val();    
+		    
+		    // 级联校验逻辑
+		    if (!typeNo || !flowNo) {
+		        let errorMsg = '请完成以下选择：';
+		        if (!typeNo) errorMsg += '\n- 必须选择分析流程';
+		        if (!flowNo) errorMsg += '\n- 必须选择分析步骤';
+		        
+		        $.modal.msgWarning(errorMsg);
+		        return false; // 终止执行
+		    }
+            // 2. 动态获取分析编号
+            const analysisNum  = list6[0].back1;
+            const analysisNo  = list6[0].analysisNo;
+            
+            // 3. 构造安全的URL
+            // 构造跳转URL，包含查询参数，打开模态窗口
+// 		    var url = prefix1 + '/redirectToSoftwarePage/?typeNo=' + encodeURIComponent(typeNo) + '&flowNo=' 
+// 		    		+ encodeURIComponent(flowNo) + '&analysisNum=' + encodeURIComponent(analysisNum) + '&analysisNo=' + encodeURIComponent(analysisNo);
+// 		    $.modal.open("分析流程详情", url);
+            $.ajax({
+                url: prefix + '/checkMethodExists/',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    flowNo: flowNo,
+                    analysisNo: analysisNo
+                },
+                success: function(response) {
+                    if (response.exists) {
+                        $.modal.msgWarning('已存在该分析步骤，不可重复创建！');
+                    } else {
+                        // 3. 构造安全的URL
+                        const url = prefix1 + '/redirectToSoftwarePage/?typeNo=' + encodeURIComponent(typeNo) + '&flowNo=' 
+						+ encodeURIComponent(flowNo) + '&analysisNum=' + encodeURIComponent(analysisNum) + '&analysisNo=' + encodeURIComponent(analysisNo);
+                        $.modal.open("分析流程详情", url);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $.modal.msgError('系统校验异常，请稍后重试！');
+                },
+                beforeSend: function() {
+                    // 添加加载提示
+                    $.modal.loading("正在校验，请稍候...");
+                },
+                complete: function() {
+                    // 移除加载提示
+                    $.modal.closeLoading();
+                }
+            });
+		    
+        }
+        
+		/*查看*/
+		function previewByAnalysisNo() {
+			const analysisNo = list6[0]?.analysisNo;
+		    var url = prefix3 + '/list4?analysisNo='+analysisNo;
+		    $.modal.openTab("样本整理", url);
+		}
+		
+		window.addEventListener('storage', function(event) {
+		    if (event.key === 'dataUpdated5' && event.newValue === 'true') {
+		        // 刷新表格
+		        $('#bootstrap-table-view5').bootstrapTable('refresh');
+		        // 清除标志
+		        localStorage.removeItem('dataUpdated5');
+		    }
+		});
+        
+		// 初始化流程下拉
+		$(function() {
+		    // 加载流程列表
+		    $.ajax({
+		        url: prefix4+ "/list",
+		        type: "post",
+		        dataType: "json",
+		        success: function(res) {
+		            if (res.code === 0 && res.rows) {
+		            	const sortedData  = res.rows.sort((a, b) => a.back2 - b.back2);
+		                let options = '<option value="">请选择流程</option>';
+		                res.rows.forEach(item => {
+		                    options += `<option value="${item.typeNo}">${item.typeName}</option>`;
+		                });
+		                $('#pipelineSelect').html(options);
+		            }
+		        }
+		    });
+
+		    // 流程选择变化事件
+		    $('#pipelineSelect').on('change', function() {
+		        const typeNo = $(this).val();
+		        const $processSelect = $('#processSelect');
+		        
+		        if (!typeNo) {
+		            $processSelect.val('').prop('disabled', true);
+		            return;
+		        }
+
+		        // 显示加载状态
+		        $processSelect.html('<option value="">加载中...</option>').prop('disabled', false);
+
+		        // 加载步骤数据
+		        $.ajax({
+		            url: prefix5+ "/listNo/"+typeNo,
+		            type: "get",
+		            dataType: "json",
+		            success: function(res) {
+		                if (res.code === 0 && res.rows) {
+		                	const sortedSteps  = res.rows.sort((a, b) => a.back2 - b.back2);
+		                    let options = '<option value="">请选择步骤</option>';
+		                    res.rows.forEach(item => {
+		                        // 假设步骤表包含processId和processName字段
+		                        options += `<option value="${item.flowNo}">${item.flowName}</option>`;
+		                    });
+		                    $processSelect.html(options);
+		                } else {
+		                    $processSelect.html('<option value="">加载失败</option>');
+		                }
+		            },
+		            error: function() {
+		                $processSelect.html('<option value="">请求异常</option>');
+		            }
+		        });
+		    });
+		});		
+    </script>
+</body>
+</html>

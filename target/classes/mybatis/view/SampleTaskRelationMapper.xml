@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.project.view.taskSample.mapper.SampleTaskRelationMapper">
+    
+    <resultMap type="SampleTaskRelation" id="SampleTaskRelationResult">
+        <result property="sampleTaskNo"    column="sampleTaskNo"    />
+        <result property="subAnalysisNo"    column="subAnalysisNo"    />
+        <result property="sampleNo"    column="sampleNo"    />
+        <result property="sampleSeqNo"    column="sampleSeqNo"    />
+        <result property="analysisNo"    column="analysisNo"    />
+        <result property="status"    column="status"    />
+        <result property="flowName"    column="flowName"    />
+        <result property="typeName"    column="typeName"    />
+        <result property="flowNo"    column="flowNo"    />
+        <result property="typeNo"    column="typeNo"    />
+        <result property="back1"    column="back1"    />
+        <result property="back2"    column="back2"    />
+        <result property="back3"    column="back3"    />
+        <result property="flowCode"    column="flowCode"    />
+        <result property="typeCode"    column="typeCode"    />
+    </resultMap>
+
+    <sql id="selectSampleTaskRelationVo">
+        select sampleTaskNo, subAnalysisNo, sampleNo, sampleSeqNo, analysisNo, status, flowName, typeName, flowNo, typeNo, back1, back2, back3, flowCode, typeCode from sample_task_relation
+    </sql>
+
+    <select id="selectSampleTaskRelationList" parameterType="SampleTaskRelation" resultMap="SampleTaskRelationResult">
+        <include refid="selectSampleTaskRelationVo"/>
+        <where>  
+            <if test="subAnalysisNo != null "> and subAnalysisNo = #{subAnalysisNo}</if>
+            <if test="sampleNo != null "> and sampleNo = #{sampleNo}</if>
+            <if test="sampleSeqNo != null "> and sampleSeqNo = #{sampleSeqNo}</if>
+            <if test="analysisNo != null "> and analysisNo = #{analysisNo}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <if test="flowName != null  and flowName != ''"> and flowName like concat('%', #{flowName}, '%')</if>
+            <if test="typeName != null  and typeName != ''"> and typeName like concat('%', #{typeName}, '%')</if>
+            <if test="flowNo != null "> and flowNo = #{flowNo}</if>
+            <if test="typeNo != null "> and typeNo = #{typeNo}</if>
+            <if test="back1 != null  and back1 != ''"> and back1 = #{back1}</if>
+            <if test="back2 != null  and back2 != ''"> and back2 = #{back2}</if>
+            <if test="back3 != null  and back3 != ''"> and back3 = #{back3}</if>
+            <if test="flowCode != null  and flowCode != ''"> and flowCode = #{flowCode}</if>
+            <if test="typeCode != null  and typeCode != ''"> and typeCode = #{typeCode}</if>
+        </where>
+    </select>
+    
+    <select id="selectSampleTaskRelationBySampleTaskNo" parameterType="Long" resultMap="SampleTaskRelationResult">
+        <include refid="selectSampleTaskRelationVo"/>
+        where sampleTaskNo = #{sampleTaskNo}
+    </select>
+    
+    <select id="findBySubAnalysisNo" parameterType="Long" resultMap="SampleTaskRelationResult">
+        <include refid="selectSampleTaskRelationVo"/>
+        where subAnalysisNo = #{subAnalysisNo}
+    </select>
+    
+<!-- 	<select id="findByStep" resultMap="SampleTaskRelationResult"> -->
+<!-- 	    <include refid="selectSampleTaskRelationVo"/> -->
+<!-- 	    where flowNo = #{flowNo}  -->
+<!-- 	      and subAnalysisNo = #{subAnalysisNo} and back1 = 'false' -->
+<!-- 	</select>  -->
+
+<!-- 	<select id="findByStep" resultMap="SampleTaskRelationResult"> -->
+<!-- 	    SELECT  -->
+<!-- 	        str.*   -->
+<!-- 	    FROM  -->
+<!-- 	        sample_task_relation str -->
+<!-- 	    INNER JOIN  -->
+<!-- 	        sample_ana_relation sar  -->
+<!-- 	    ON  -->
+<!-- 	        str.analysisNo = sar.analysisNo  -->
+<!-- 	        AND str.sampleSeqNo = sar.sampleSeqNo -->
+<!-- 	    WHERE  -->
+<!-- 	        str.flowNo = #{flowNo} -->
+<!-- 	        AND str.subAnalysisNo = #{subAnalysisNo} -->
+<!-- 	        AND sar.back1  = 'false' -->
+<!-- 	</select>  -->
+
+	<select id="findByStep" resultMap="SampleTaskRelationResult">
+	    SELECT 
+	        str.*  
+	    FROM 
+	        sample_task_relation str
+	    INNER JOIN 
+	        sample_ana_relation sar 
+	    ON 
+	        str.analysisNo = sar.analysisNo 
+	        AND str.sampleSeqNo = sar.sampleSeqNo
+	    INNER JOIN 
+	        sub_analysis_items sai 
+	    ON 
+	        str.subAnalysisNo = sai.subAnalysisNo  
+	    WHERE 
+	        sai.subAnalysisNo = #{subAnalysisNo}   
+	        AND sar.back1 = 'false'
+	</select>
+	
+	
+	<select id="checkSamplesUsage" resultType="boolean">
+	    SELECT EXISTS(
+	        SELECT 1 FROM sample_task_relation
+	        WHERE analysisNo = #{analysisNo}
+	        AND sampleSeqNo IN 
+	        <foreach item="sampleSeqNo" collection="sampleSeqNoList" open="(" separator="," close=")">
+	            #{sampleSeqNo}
+	        </foreach>
+	        LIMIT 1
+	    )
+	</select>
+    <insert id="insertSampleTaskRelation" parameterType="SampleTaskRelation" useGeneratedKeys="true" keyProperty="sampleTaskNo">
+        insert into sample_task_relation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="subAnalysisNo != null">subAnalysisNo,</if>
+            <if test="sampleNo != null">sampleNo,</if>
+            <if test="sampleSeqNo != null">sampleSeqNo,</if>
+            <if test="analysisNo != null">analysisNo,</if>
+            <if test="status != null">status,</if>
+            <if test="flowName != null">flowName,</if>
+            <if test="typeName != null">typeName,</if>
+            <if test="flowNo != null">flowNo,</if>
+            <if test="typeNo != null">typeNo,</if>
+            <if test="back1 != null">back1,</if>
+            <if test="back2 != null">back2,</if>
+            <if test="back3 != null">back3,</if>
+            <if test="flowCode != null">flowCode,</if>
+            <if test="typeCode != null">typeCode,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="subAnalysisNo != null">#{subAnalysisNo},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="sampleSeqNo != null">#{sampleSeqNo},</if>
+            <if test="analysisNo != null">#{analysisNo},</if>
+            <if test="status != null">#{status},</if>
+            <if test="flowName != null">#{flowName},</if>
+            <if test="typeName != null">#{typeName},</if>
+            <if test="flowNo != null">#{flowNo},</if>
+            <if test="typeNo != null">#{typeNo},</if>
+            <if test="back1 != null">#{back1},</if>
+            <if test="back2 != null">#{back2},</if>
+            <if test="back3 != null">#{back3},</if>
+            <if test="flowCode != null">#{flowCode},</if>
+            <if test="typeCode != null">#{typeCode},</if>
+         </trim>
+    </insert>
+    
+	<insert id="insertBatch" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="sampleTaskNo">
+	    <foreach item="item" collection="list" separator=";">
+	        INSERT INTO sample_task_relation
+	        <!-- 动态生成插入字段 -->
+	        <trim prefix="(" suffix=")" suffixOverrides=",">
+	            <if test="item.subAnalysisNo != null">subAnalysisNo,</if>
+	            <if test="item.sampleNo != null">sampleNo,</if>
+	            <if test="item.sampleSeqNo != null">sampleSeqNo,</if>
+	            <if test="item.analysisNo != null">analysisNo,</if>
+	            <if test="item.status != null">status,</if>
+	            <if test="item.flowName != null">flowName,</if>
+	            <if test="item.typeName != null">typeName,</if>
+	            <if test="item.flowNo != null">flowNo,</if>
+	            <if test="item.typeNo != null">typeNo,</if>
+	            <if test="item.back1 != null">back1,</if>
+	            <if test="item.back2 != null">back2,</if>
+	            <if test="item.back3 != null">back3,</if>
+	            <if test="item.flowCode != null">flowCode,</if>
+	            <if test="item.typeCode != null">typeCode,</if>
+	        </trim>
+	        <!-- 动态生成插入值 -->
+	        <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+	            <if test="item.subAnalysisNo != null">#{item.subAnalysisNo},</if>
+	            <if test="item.sampleNo != null">#{item.sampleNo},</if>
+	            <if test="item.sampleSeqNo != null">#{item.sampleSeqNo},</if>
+	            <if test="item.analysisNo != null">#{item.analysisNo},</if>
+	            <if test="item.status != null">#{item.status},</if>
+	            <if test="item.flowName != null">#{item.flowName},</if>
+	            <if test="item.typeName != null">#{item.typeName},</if>
+	            <if test="item.flowNo != null">#{item.flowNo},</if>
+	            <if test="item.typeNo != null">#{item.typeNo},</if>
+	            <if test="item.back1 != null">#{item.back1},</if>
+	            <if test="item.back2 != null">#{item.back2},</if>
+	            <if test="item.back3 != null">#{item.back3},</if>
+	            <if test="item.flowCode != null">#{item.flowCode},</if>
+	            <if test="item.typeCode != null">#{item.typeCode},</if>
+	        </trim>
+	    </foreach>
+	</insert>
+
+    <update id="updateSampleTaskRelation" parameterType="SampleTaskRelation">
+        update sample_task_relation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="subAnalysisNo != null">subAnalysisNo = #{subAnalysisNo},</if>
+            <if test="sampleNo != null">sampleNo = #{sampleNo},</if>
+            <if test="sampleSeqNo != null">sampleSeqNo = #{sampleSeqNo},</if>
+            <if test="analysisNo != null">analysisNo = #{analysisNo},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="flowName != null">flowName = #{flowName},</if>
+            <if test="typeName != null">typeName = #{typeName},</if>
+            <if test="flowNo != null">flowNo = #{flowNo},</if>
+            <if test="typeNo != null">typeNo = #{typeNo},</if>
+            <if test="back1 != null">back1 = #{back1},</if>
+            <if test="back2 != null">back2 = #{back2},</if>
+            <if test="back3 != null">back3 = #{back3},</if>
+            <if test="flowCode != null">flowCode = #{flowCode},</if>
+            <if test="typeCode != null">typeCode = #{typeCode},</if>
+        </trim>
+        where sampleTaskNo = #{sampleTaskNo}
+    </update>
+    
+    <update id="batchUpdateStatus" parameterType="list">
+    UPDATE sample_task_relation
+    SET status = 
+        <foreach collection="updates" item="item" open="CASE" close="END">
+            WHEN subAnalysisNo = #{item.subAnalysisNo} 
+             AND sampleSeqNo = #{item.sampleSeqNo} 
+            THEN #{item.status}
+        </foreach>
+    WHERE (subAnalysisNo, sampleSeqNo) IN
+    <foreach collection="updates" item="item" 
+             open="(" close=")" separator=",">
+        (#{item.subAnalysisNo}, #{item.sampleSeqNo})
+    </foreach>
+	</update>
+
+    <delete id="deleteSampleTaskRelationBySampleTaskNo" parameterType="Long">
+        delete from sample_task_relation where sampleTaskNo = #{sampleTaskNo}
+    </delete>
+    
+    <delete id="deleteSampleTaskRelationByAnalysisNoSubAnalysisNo" parameterType="Long">
+        delete from sample_task_relation where analysisNo = #{analysisNo} and subAnalysisNo = #{subAnalysisNo}
+    </delete>
+
+    <delete id="deleteSampleTaskRelationBySampleTaskNos" parameterType="String">
+        delete from sample_task_relation where sampleTaskNo in 
+        <foreach item="sampleTaskNo" collection="array" open="(" separator="," close=")">
+            #{sampleTaskNo}
+        </foreach>
+    </delete>
+    
+	<delete id="deleteAll">
+	    delete from sample_task_relation
+	    where sampleTaskNo in
+	    <foreach item="item" collection="list" open="(" separator="," close=")">
+	        #{item.sampleTaskNo}
+	    </foreach>
+	</delete>    
+
+</mapper>
